@@ -5,6 +5,7 @@ import httpx2
 
 from ._alert_resource import AlertsResource, AsyncAlertsResource
 from ._datasets import AsyncDatasetResource, DatasetResource
+from ._earthquake_resource import AsyncEarthquakesResource, EarthquakesResource
 from ._forecast_resource import AsyncForecastResource, ForecastResource
 from ._station_resource import (
     AsyncObservationsResource,
@@ -56,6 +57,7 @@ class CWA:
         self.datasets = DatasetResource(self._transport)
         self.forecast = ForecastResource(self.datasets, settings)
         self.alerts = AlertsResource(self.datasets, settings)
+        self.earthquakes = EarthquakesResource(self.datasets)
         self.stations = StationsResource(self.datasets, settings)
         self.observations = ObservationsResource(self.datasets, settings)
 
@@ -111,6 +113,7 @@ class AsyncCWA:
         self.datasets = AsyncDatasetResource(self._transport)
         self.forecast = AsyncForecastResource(self.datasets, settings)
         self.alerts = AsyncAlertsResource(self.datasets, settings)
+        self.earthquakes = AsyncEarthquakesResource(self.datasets)
         self.stations = AsyncStationsResource(self.datasets, settings)
         self.observations = AsyncObservationsResource(self.datasets, settings)
 

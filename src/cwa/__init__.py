@@ -3,6 +3,7 @@
 from . import (
     alerts,
     datasets,
+    earthquakes,
     forecast,
     observations,
     stations,
@@ -11,6 +12,7 @@ from ._batch import BatchResult, Failure
 from ._client import CWA, AsyncCWA
 from ._source import Source
 from .alerts import AffectedArea, Alert, AlertCollection, AlertSet, AlertType, Match
+from .earthquakes import Earthquake, IntensityLevel, ReportedIntensity
 from .exceptions import (
     AmbiguousLocationError,
     AuthenticationError,
@@ -72,12 +74,14 @@ __all__ = [
     "DataValidationError",
     "DayForecast",
     "DirectionKind",
+    "Earthquake",
     "Failure",
     "Forecast",
     "ForecastAtTime",
     "ForecastCollection",
     "ForecastPeriod",
     "ForecastSample",
+    "IntensityLevel",
     "LocatedObservation",
     "LowerBound",
     "Match",
@@ -90,6 +94,7 @@ __all__ = [
     "ObservedWind",
     "PrecipitationForecast",
     "RateLimitError",
+    "ReportedIntensity",
     "RequestTimeoutError",
     "Source",
     "Station",
@@ -103,6 +108,7 @@ __all__ = [
     "WindForecast",
     "alerts",
     "datasets",
+    "earthquakes",
     "forecast",
     "observations",
     "stations",
