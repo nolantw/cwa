@@ -1,0 +1,110 @@
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "cwa"
+version = "0.1.0.dev0"
+description = "Python SDK for Taiwan's Central Weather Administration Open Data API."
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nolan", email = "300344883+nolantw@users.noreply.github.com" }]
+classifiers = ["Typing :: Typed"]
+dependencies = [
+    "anyio>=4.16.0",
+    "anysqlite>=0.0.5",
+    "hishel[httpx2]>=2.0.0",
+    "httpx2>=2.16.2",
+    "lxml>=6.1.3",
+    "polars>=2.2.0",
+    "pydantic>=2.14.4",
+    "pydantic-xml>=2.22.0",
+    "pyproj>=3.8.0",
+    "shapely>=2.2.0",
+    "tenacity>=9.2.1",
+    "tzdata>=2026.6",
+]
+
+[project.urls]
+Documentation = "https://nolantw.github.io/cwa/"
+Repository = "https://github.com/nolantw/cwa"
+Issues = "https://github.com/nolantw/cwa/issues"
+
+[project.optional-dependencies]
+pandas = [
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+]
+arrow = [
+    "pyarrow>=26.0.1",
+]
+all = [
+    "cwa[arrow,pandas]",
+]
+
+[dependency-groups]
+lint = ["ruff"]
+typing = [
+    "pyright",
+    "mypy",
+    "pyrefly",
+    "ty",
+    "types-lxml>=2026.2.16",
+    "types-shapely>=2.2.0.20261122",
+    "pandas-stubs>=3.1.0.261029",
+    "pyarrow-stubs>=20.0.0.20260819",
+]
+test = ["pytest", "pytest-cov", "pytest-socket>=0.8.1", "hypothesis"]
+docs = ["griffe>=2.4.1"]
+catalog = ["pyshp>=3.1.9"]
+dev = [
+    { include-group = "lint" },
+    { include-group = "typing" },
+    { include-group = "test" },
+    { include-group = "docs" },
+    { include-group = "catalog" },
+]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "RUF", "D205", "D212", "D410", "D411", "D416"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.13"
+typeCheckingMode = "strict"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[tool.pyrefly]
+search-path = ["src", "."]
+project-includes = ["src", "tests"]
+python-version = "3.13"
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--allow-hosts=127.0.0.1,::1", "-m", "not live"]
+markers = ["live: calls the CWA Open Data API and requires CWA_API_KEY"]
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["cwa"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.uv.sources]
+cwa = { workspace = true }

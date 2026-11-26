@@ -1,0 +1,14 @@
+set -eu
+
+if ! git diff --quiet; then
+  echo 'Stage or stash unstaged edits before committing.'
+  exit 1
+fi
+
+uv run --locked ruff format --check .
+uv run --locked ruff check .
+uv run --locked pyright
+uv run --locked mypy src/cwa
+uv run --locked pyrefly check
+uv run --locked ty check
+uv run --locked pytest
