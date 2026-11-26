@@ -1,6 +1,7 @@
 """Python SDK for the Central Weather Administration Open Data API."""
 
 from . import (
+    alerts,
     datasets,
     forecast,
     observations,
@@ -9,6 +10,7 @@ from . import (
 from ._batch import BatchResult, Failure
 from ._client import CWA, AsyncCWA
 from ._source import Source
+from .alerts import AffectedArea, Alert, AlertCollection, AlertSet, AlertType, Match
 from .exceptions import (
     AmbiguousLocationError,
     AuthenticationError,
@@ -52,6 +54,11 @@ from .stations import NearbyStation, Station
 
 __all__ = [
     "CWA",
+    "AffectedArea",
+    "Alert",
+    "AlertCollection",
+    "AlertSet",
+    "AlertType",
     "AmbiguousLocationError",
     "AsyncCWA",
     "AuthenticationError",
@@ -73,6 +80,7 @@ __all__ = [
     "ForecastSample",
     "LocatedObservation",
     "LowerBound",
+    "Match",
     "MissingDependencyError",
     "NearbyStation",
     "NotFoundError",
@@ -93,6 +101,7 @@ __all__ = [
     "WeatherCondition",
     "WindDirection",
     "WindForecast",
+    "alerts",
     "datasets",
     "forecast",
     "observations",

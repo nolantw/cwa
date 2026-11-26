@@ -3,6 +3,7 @@ from typing import Self
 
 import httpx2
 
+from ._alert_resource import AlertsResource, AsyncAlertsResource
 from ._datasets import AsyncDatasetResource, DatasetResource
 from ._forecast_resource import AsyncForecastResource, ForecastResource
 from ._station_resource import (
@@ -54,6 +55,7 @@ class CWA:
         self._transport = SyncTransport(settings, client, owned=http_client is None)
         self.datasets = DatasetResource(self._transport)
         self.forecast = ForecastResource(self.datasets, settings)
+        self.alerts = AlertsResource(self.datasets, settings)
         self.stations = StationsResource(self.datasets, settings)
         self.observations = ObservationsResource(self.datasets, settings)
 
@@ -108,6 +110,7 @@ class AsyncCWA:
         self._transport = AsyncTransport(settings, client, owned=http_client is None)
         self.datasets = AsyncDatasetResource(self._transport)
         self.forecast = AsyncForecastResource(self.datasets, settings)
+        self.alerts = AsyncAlertsResource(self.datasets, settings)
         self.stations = AsyncStationsResource(self.datasets, settings)
         self.observations = AsyncObservationsResource(self.datasets, settings)
 
