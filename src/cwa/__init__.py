@@ -3,6 +3,8 @@
 from . import (
     datasets,
     forecast,
+    observations,
+    stations,
 )
 from ._batch import BatchResult, Failure
 from ._client import CWA, AsyncCWA
@@ -38,6 +40,15 @@ from .forecast import (
     WindForecast,
 )
 from .locations import Coordinates, County, Township
+from .observations import (
+    DirectionKind,
+    LocatedObservation,
+    Observation,
+    ObservedPrecipitation,
+    ObservedWind,
+    WindDirection,
+)
+from .stations import NearbyStation, Station
 
 __all__ = [
     "CWA",
@@ -53,27 +64,37 @@ __all__ = [
     "County",
     "DataValidationError",
     "DayForecast",
+    "DirectionKind",
     "Failure",
     "Forecast",
     "ForecastAtTime",
     "ForecastCollection",
     "ForecastPeriod",
     "ForecastSample",
+    "LocatedObservation",
     "LowerBound",
     "MissingDependencyError",
+    "NearbyStation",
     "NotFoundError",
     "NumericSeries",
+    "Observation",
+    "ObservedPrecipitation",
+    "ObservedWind",
     "PrecipitationForecast",
     "RateLimitError",
     "RequestTimeoutError",
     "Source",
+    "Station",
     "TemperatureRange",
     "Township",
     "TransportError",
     "UnknownLocationError",
     "UpstreamError",
     "WeatherCondition",
+    "WindDirection",
     "WindForecast",
     "datasets",
     "forecast",
+    "observations",
+    "stations",
 ]

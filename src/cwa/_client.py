@@ -5,6 +5,12 @@ import httpx2
 
 from ._datasets import AsyncDatasetResource, DatasetResource
 from ._forecast_resource import AsyncForecastResource, ForecastResource
+from ._station_resource import (
+    AsyncObservationsResource,
+    AsyncStationsResource,
+    ObservationsResource,
+    StationsResource,
+)
 from ._transport import (
     AsyncTransport,
     Settings,
@@ -48,6 +54,8 @@ class CWA:
         self._transport = SyncTransport(settings, client, owned=http_client is None)
         self.datasets = DatasetResource(self._transport)
         self.forecast = ForecastResource(self.datasets, settings)
+        self.stations = StationsResource(self.datasets, settings)
+        self.observations = ObservationsResource(self.datasets, settings)
 
     def __enter__(self) -> Self:
         self._transport.settings.check_open()
@@ -100,6 +108,8 @@ class AsyncCWA:
         self._transport = AsyncTransport(settings, client, owned=http_client is None)
         self.datasets = AsyncDatasetResource(self._transport)
         self.forecast = AsyncForecastResource(self.datasets, settings)
+        self.stations = AsyncStationsResource(self.datasets, settings)
+        self.observations = AsyncObservationsResource(self.datasets, settings)
 
     async def __aenter__(self) -> Self:
         self._transport.settings.check_open()
