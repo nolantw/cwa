@@ -22,6 +22,7 @@ from .exceptions import (
     UnknownLocationError,
     UpstreamError,
 )
+from .locations import Coordinates, County, Township
 
 __all__ = [
     "CWA",
@@ -33,6 +34,8 @@ __all__ = [
     "CWAError",
     "ClientClosedError",
     "ConfigurationError",
+    "Coordinates",
+    "County",
     "DataValidationError",
     "Failure",
     "MissingDependencyError",
@@ -40,6 +43,7 @@ __all__ = [
     "RateLimitError",
     "RequestTimeoutError",
     "Source",
+    "Township",
     "TransportError",
     "UnknownLocationError",
     "UpstreamError",
