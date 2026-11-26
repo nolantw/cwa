@@ -8,6 +8,7 @@ from . import (
     observations,
     stations,
     typhoons,
+    weather,
 )
 from ._batch import BatchResult, Failure
 from ._client import CWA, AsyncCWA
@@ -55,6 +56,7 @@ from .observations import (
 )
 from .stations import NearbyStation, Station
 from .typhoons import CycloneClassification, CycloneTrackPoint, TropicalCyclone
+from .weather import Weather, WeatherCollection
 
 __all__ = [
     "CWA",
@@ -108,6 +110,8 @@ __all__ = [
     "TropicalCyclone",
     "UnknownLocationError",
     "UpstreamError",
+    "Weather",
+    "WeatherCollection",
     "WeatherCondition",
     "WindDirection",
     "WindForecast",
@@ -118,4 +122,5 @@ __all__ = [
     "observations",
     "stations",
     "typhoons",
+    "weather",
 ]

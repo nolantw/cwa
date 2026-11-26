@@ -21,6 +21,7 @@ from ._transport import (
     async_client,
     sync_client,
 )
+from ._weather_resource import AsyncWeatherResource, WeatherResource
 
 
 class CWA:
@@ -58,6 +59,7 @@ class CWA:
         self.datasets = DatasetResource(self._transport)
         self.forecast = ForecastResource(self.datasets, settings)
         self.alerts = AlertsResource(self.datasets, settings)
+        self.weather = WeatherResource(self.datasets, settings, self.alerts)
         self.typhoons = TyphoonsResource(self.datasets)
         self.earthquakes = EarthquakesResource(self.datasets)
         self.stations = StationsResource(self.datasets, settings)
@@ -115,6 +117,7 @@ class AsyncCWA:
         self.datasets = AsyncDatasetResource(self._transport)
         self.forecast = AsyncForecastResource(self.datasets, settings)
         self.alerts = AsyncAlertsResource(self.datasets, settings)
+        self.weather = AsyncWeatherResource(self.datasets, settings, self.alerts)
         self.typhoons = AsyncTyphoonsResource(self.datasets)
         self.earthquakes = AsyncEarthquakesResource(self.datasets)
         self.stations = AsyncStationsResource(self.datasets, settings)
