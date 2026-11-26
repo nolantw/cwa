@@ -1,0 +1,115 @@
+from types import TracebackType
+from typing import Self
+
+import httpx2
+
+from ._datasets import AsyncDatasetResource, DatasetResource
+from ._transport import (
+    AsyncTransport,
+    Settings,
+    SyncTransport,
+    async_client,
+    sync_client,
+)
+
+
+class CWA:
+    """Synchronous client for CWA Open Data.
+
+    Set CWA_API_KEY or pass api_key. Use with to close the SDK client.
+    Responses are cached in memory per client unless cache is False.
+    A client passed as http_client is neither cached nor closed by the SDK.
+    """
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        *,
+        timeout: float | None = None,
+        retries: int = 3,
+        cache: bool | None = None,
+        max_concurrency: int = 8,
+        http_client: httpx2.Client | None = None,
+    ) -> None:
+        settings = Settings(
+            api_key,
+            timeout,
+            retries,
+            cache,
+            max_concurrency,
+            borrowed=http_client is not None,
+        )
+        client = (
+            sync_client(settings.timeout, cache=settings.cache)
+            if http_client is None
+            else http_client
+        )
+        self._transport = SyncTransport(settings, client, owned=http_client is None)
+        self.datasets = DatasetResource(self._transport)
+
+    def __enter__(self) -> Self:
+        self._transport.settings.check_open()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Close the client and release its HTTP resources."""
+        self._transport.close()
+
+
+class AsyncCWA:
+    """Asynchronous client for CWA Open Data.
+
+    Set CWA_API_KEY or pass api_key. Use async with to close the SDK client.
+    Responses are cached in memory per client unless cache is False.
+    A client passed as http_client is neither cached nor closed by the SDK.
+    """
+
+    def __init__(
+        self,
+        api_key: str | None = None,
+        *,
+        timeout: float | None = None,
+        retries: int = 3,
+        cache: bool | None = None,
+        max_concurrency: int = 8,
+        http_client: httpx2.AsyncClient | None = None,
+    ) -> None:
+        settings = Settings(
+            api_key,
+            timeout,
+            retries,
+            cache,
+            max_concurrency,
+            borrowed=http_client is not None,
+        )
+        client = (
+            async_client(settings.timeout, cache=settings.cache)
+            if http_client is None
+            else http_client
+        )
+        self._transport = AsyncTransport(settings, client, owned=http_client is None)
+        self.datasets = AsyncDatasetResource(self._transport)
+
+    async def __aenter__(self) -> Self:
+        self._transport.settings.check_open()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        await self.aclose()
+
+    async def aclose(self) -> None:
+        """Close the client and release its HTTP resources."""
+        await self._transport.aclose()
