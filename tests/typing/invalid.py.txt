@@ -1,0 +1,8 @@
+from cwa import CWA, County, Forecast, ForecastCollection, Township
+
+def rejected(client: CWA) -> None:
+    value: Forecast = client.forecast.get(County.TAIPEI)  # rejected
+    batch: ForecastCollection = client.forecast.get(Township.TAIPEI.XINYI)  # rejected
+    value.location.name = "臺北市信義區"  # rejected
+    batch[Township.TAIPEI.XINYI] = value  # rejected
+    print(client.observations.nearest("臺北市信義區").station)  # rejected
