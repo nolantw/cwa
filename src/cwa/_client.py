@@ -4,6 +4,7 @@ from typing import Self
 import httpx2
 
 from ._datasets import AsyncDatasetResource, DatasetResource
+from ._forecast_resource import AsyncForecastResource, ForecastResource
 from ._transport import (
     AsyncTransport,
     Settings,
@@ -46,6 +47,7 @@ class CWA:
         )
         self._transport = SyncTransport(settings, client, owned=http_client is None)
         self.datasets = DatasetResource(self._transport)
+        self.forecast = ForecastResource(self.datasets, settings)
 
     def __enter__(self) -> Self:
         self._transport.settings.check_open()
@@ -97,6 +99,7 @@ class AsyncCWA:
         )
         self._transport = AsyncTransport(settings, client, owned=http_client is None)
         self.datasets = AsyncDatasetResource(self._transport)
+        self.forecast = AsyncForecastResource(self.datasets, settings)
 
     async def __aenter__(self) -> Self:
         self._transport.settings.check_open()

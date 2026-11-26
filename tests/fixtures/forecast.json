@@ -1,0 +1,31 @@
+{
+  "success": "true",
+  "result": {"resource_id": "F-D0047-061", "fields": []},
+  "records": {
+    "Locations": [{
+      "DatasetDescription": "臺灣各縣市鄉鎮未來3天天氣預報",
+      "LocationsName": "臺北市",
+      "Dataid": "D0047-061",
+      "Location": [{
+        "LocationName": "信義區",
+        "Geocode": "63000020",
+        "Latitude": "25.035095",
+        "Longitude": "121.558742",
+        "WeatherElement": [{
+          "ElementName": "溫度",
+          "Time": [{
+            "DataTime": "2026-11-28T00:00:00+08:00",
+            "ElementValue": [{"Temperature": "19"}]
+          }]
+        }, {
+          "ElementName": "3小時降雨機率",
+          "Time": [{
+            "StartTime": "2026-11-28T00:00:00+08:00",
+            "EndTime": "2026-11-28T03:00:00+08:00",
+            "ElementValue": [{"ProbabilityOfPrecipitation": "0"}]
+          }]
+        }]
+      }]
+    }]
+  }
+}
