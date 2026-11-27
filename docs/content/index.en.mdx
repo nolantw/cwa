@@ -24,9 +24,10 @@ Requires Python 3.13 or later.
 | `cwa[polars]` | `to_polars()` export |
 | `cwa[pandas]` | `to_pandas()` export |
 | `cwa[arrow]` | `to_arrow()` export |
+| `cwa[fast]` | Faster distances with PyProj |
 | `cwa[all]` | All of the above |
 
-For example, `pip install "cwa[polars]"`. Without the extra, the feature raises `MissingDependencyError`.
+For example, `pip install "cwa[polars]"`. Without an export extra, the export raises `MissingDependencyError`; without `cwa[fast]`, distances use GeographicLib with the same results.
 
 ## API key
 

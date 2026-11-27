@@ -19,6 +19,7 @@ def test_installed_extras_match_the_tested_configuration() -> None:
     expected = set(filter(None, os.environ["CWA_TEST_EXTRAS"].split(",")))
     modules = {
         "arrow": {"pyarrow"},
+        "fast": {"pyproj"},
         "pandas": {"pandas", "pyarrow"},
         "polars": {"polars"},
     }

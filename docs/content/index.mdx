@@ -24,9 +24,10 @@ uv add cwa
 | `cwa[polars]` | `to_polars()` 匯出 |
 | `cwa[pandas]` | `to_pandas()` 匯出 |
 | `cwa[arrow]` | `to_arrow()` 匯出 |
+| `cwa[fast]` | 以 PyProj 加速距離計算 |
 | `cwa[all]` | 以上全部 |
 
-例如 `pip install "cwa[polars]"`。未安裝時呼叫對應功能會引發 `MissingDependencyError`。
+例如 `pip install "cwa[polars]"`。未安裝匯出套件時呼叫對應功能會引發 `MissingDependencyError`；未安裝 `cwa[fast]` 時改用 GeographicLib，結果相同。
 
 ## 授權碼
 

@@ -49,3 +49,5 @@ alerts = cwa.alerts.active(taipei_101)
 ```
 
 Coordinates are WGS84 degrees. Each township also has a reference point, `coordinates`, used to measure distances for township queries.
+
+Distances are geodesics on the WGS84 ellipsoid, computed with GeographicLib by default. With `cwa[fast]` installed, PyProj is used automatically; results are the same, and bulk distance work such as nearest-station lookups runs tens of times faster.

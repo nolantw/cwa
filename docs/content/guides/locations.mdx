@@ -49,3 +49,5 @@ alerts = cwa.alerts.active(taipei_101)
 ```
 
 座標採 WGS84 經緯度。每個鄉鎮另有代表點 `coordinates`，依鄉鎮查詢觀測值時以此點計算距離。
+
+距離為 WGS84 橢球面上的大地線長度，預設以 GeographicLib 計算。安裝 `cwa[fast]` 後自動改用 PyProj，結果相同，鄰近測站等大量距離計算可快數十倍。

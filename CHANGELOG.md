@@ -9,6 +9,7 @@
 ### 變更
 
 - **不相容**：Polars 改為選用套件，`to_polars()` 需安裝 `cwa[polars]`。三種匯出改以 Narwhals 建立，`cwa[polars]`、`cwa[pandas]` 及 `cwa[arrow]` 可分別安裝。`to_arrow()` 及 `to_pandas()` 的字串及清單欄位改用 Arrow `string` 及 `list` 型別，原為 `large_string` 及 `large_list`，欄位值不變。
+- 距離改以 GeographicLib 計算，PyProj 改為選用的加速套件 `cwa[fast]`，安裝後自動使用。兩者結果差距在奈米以內。
 
 ## [0.1.1] - 2026-11-27
 

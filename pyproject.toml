@@ -75,13 +75,13 @@ classifiers = [
 dependencies = [
     "anyio>=4.16.0",
     "anysqlite>=0.0.5",
+    "geographiclib>=2.1",
     "hishel[httpx2]>=2.0.0",
     "httpx2>=2.16.2",
     "lxml>=6.1.3",
     "narwhals>=2.29.0",
     "pydantic>=2.14.4",
     "pydantic-xml>=2.22.0",
-    "pyproj>=3.8.0",
     "shapely>=2.2.0",
     "tenacity>=9.2.1",
     "tzdata>=2026.6",
@@ -108,8 +108,11 @@ pandas = [
 arrow = [
     "pyarrow>=26.0.1",
 ]
+fast = [
+    "pyproj>=3.8.0",
+]
 all = [
-    "cwa[arrow,pandas,polars]",
+    "cwa[arrow,fast,pandas,polars]",
 ]
 
 [dependency-groups]
@@ -126,7 +129,7 @@ typing = [
 ]
 test = ["pytest", "pytest-cov", "pytest-socket>=0.8.1", "hypothesis"]
 docs = ["griffe>=2.4.1"]
-catalog = ["pyshp>=3.1.9"]
+catalog = ["pyshp>=3.1.9", "pyproj>=3.8.0"]
 dev = [
     { include-group = "lint" },
     { include-group = "typing" },
@@ -152,14 +155,16 @@ typeCheckingMode = "strict"
 [tool.mypy]
 python_version = "3.13"
 strict = true
+mypy_path = "typings"
 
 [tool.pyrefly]
-search-path = ["src", "."]
+search-path = ["src", ".", "typings"]
 project-includes = ["src", "tests"]
 python-version = "3.13"
 
 [tool.ty.environment]
 python-version = "3.13"
+extra-paths = ["typings"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
