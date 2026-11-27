@@ -29,6 +29,6 @@ except cwa.CWAError as error:
 | `NotFoundError` | 查無資料集、測站或鄉鎮資料 |
 | `UnknownLocationError`、`AmbiguousLocationError` | 地名無法辨識或對應多個地點 |
 | `BatchError` | 批次查詢中有地點失敗，見 `failures` 及 `completed` |
-| `MissingDependencyError` | 未安裝匯出所需的額外套件 |
+| `MissingDependencyError` | 未安裝匯出或幾何運算所需的額外套件 |
 
 暫時性的網路錯誤及伺服器錯誤會自動重試，次數由 `CWA(retries=...)` 設定。授權碼錯誤不會重試。

@@ -22,6 +22,8 @@ rain = cwa.alerts.active(cwa.County.TAIPEI, alert_type=cwa.AlertType.RAIN)
 
 `affects()` 及 `contains()` 回傳 `Match.YES`、`Match.NO` 或 `Match.UNKNOWN`。部分警特報只列出縣市，此時鄉鎮的比對結果為 `Match.UNKNOWN`，該警特報仍包含於查詢結果中。
 
+颱風警報另附發布的多邊形：`alert.polygons` 為 WGS84 座標環。依縣市或鄉鎮篩選不需額外套件。依座標查詢、`contains()` 及 Shapely 幾何 `alert.geometry` 需安裝 `cwa[geo]`，未安裝時引發 `MissingDependencyError`。
+
 ## 資料完整性
 
 `alerts.complete` 為 `False` 時表示部分資料過期或不完整，空結果不代表沒有生效中的警特報。

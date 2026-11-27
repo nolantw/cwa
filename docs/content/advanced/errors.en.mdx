@@ -29,6 +29,6 @@ except cwa.CWAError as error:
 | `NotFoundError` | No such dataset, station or township record |
 | `UnknownLocationError`, `AmbiguousLocationError` | A place name is unknown or matches several places |
 | `BatchError` | A batch item failed; see `failures` and `completed` |
-| `MissingDependencyError` | An export extra is not installed |
+| `MissingDependencyError` | The extra for an export or a geometry operation is not installed |
 
 Transient network and server errors are retried automatically, as many times as `CWA(retries=...)` allows. Rejected API keys are never retried.

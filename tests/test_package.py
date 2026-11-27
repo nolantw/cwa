@@ -20,6 +20,7 @@ def test_installed_extras_match_the_tested_configuration() -> None:
     modules = {
         "arrow": {"pyarrow"},
         "fast": {"pyproj"},
+        "geo": {"shapely"},
         "pandas": {"pandas", "pyarrow"},
         "polars": {"polars"},
     }

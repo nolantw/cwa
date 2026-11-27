@@ -4,12 +4,11 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import overload
-
-from shapely import Point, Polygon
+from typing import TYPE_CHECKING, overload
 
 from ._batch import ResultMapping
 from ._geo import county_by_code, township_by_code
+from ._optional import require
 from ._source import Retrieved, Source
 from ._time import source_time
 from ._xml import CAP_NAMESPACE, CWA_NAMESPACES, Element, optional, parse_xml, required
@@ -19,6 +18,9 @@ from .exceptions import (
     UnknownLocationError,
 )
 from .locations import Coordinates, County, Township
+
+if TYPE_CHECKING:
+    from shapely import Polygon
 
 REGIONAL = "W-C0033-001"
 EVENTS = "W-C0033-002"
@@ -93,15 +95,31 @@ class Alert:
     expires_at: datetime
     areas: tuple[AffectedArea, ...]
     source: Source
-    geometry: tuple[Polygon, ...] = ()
+    polygons: tuple[tuple[Coordinates, ...], ...] = ()
     geometry_complete: bool = False
+
+    @property
+    def geometry(self) -> tuple[Polygon, ...]:
+        """Return the valid published polygons as Shapely geometries."""
+        require("geo", "shapely", feature="precise geometry operations")
+        from shapely import Polygon
+
+        shapes = (
+            Polygon(tuple((point.longitude, point.latitude) for point in ring))
+            for ring in self.polygons
+        )
+        return tuple(shape for shape in shapes if shape.is_valid and not shape.is_empty)
 
     def contains(self, coordinates: Coordinates) -> Match:
         """Check whether warnings cover a coordinate, including boundaries."""
+        geometry = self.geometry
+        from shapely import Point
+
         point = Point(coordinates.longitude, coordinates.latitude)
-        if any(polygon.covers(point) for polygon in self.geometry):
+        if any(polygon.covers(point) for polygon in geometry):
             return Match.YES
-        return Match.NO if self.geometry_complete else Match.UNKNOWN
+        complete = self.geometry_complete and len(geometry) == len(self.polygons)
+        return Match.NO if complete else Match.UNKNOWN
 
     def affects(self, location: AlertInput) -> Match:
         """Match administrative scopes and coordinates against published coverage."""
@@ -338,7 +356,7 @@ def _events(
     return source, tuple(result)
 
 
-def _polygon(value: str) -> Polygon | None:
+def _ring(value: str) -> tuple[Coordinates, ...] | None:
     try:
         points = tuple(
             Coordinates(latitude=float(lat), longitude=float(lon))
@@ -346,10 +364,7 @@ def _polygon(value: str) -> Polygon | None:
         )
     except (TypeError, ValueError):
         return None
-    if len(points) < 4 or points[0] != points[-1]:
-        return None
-    polygon = Polygon(tuple((point.longitude, point.latitude) for point in points))
-    return polygon if polygon.is_valid and not polygon.is_empty else None
+    return points if len(points) >= 4 and points[0] == points[-1] else None
 
 
 def _cap(
@@ -376,14 +391,12 @@ def _cap(
         if not _active(effective, expires, as_of):
             continue
         areas = info.findall("area")
-        polygons: list[Polygon] = []
+        polygons: list[tuple[Coordinates, ...]] = []
         complete = bool(areas)
         for node in areas:
             rings = node.findall("polygon")
             valid = tuple(
-                value
-                for ring in rings
-                if (value := _polygon(ring.text or "")) is not None
+                value for ring in rings if (value := _ring(ring.text or "")) is not None
             )
             polygons.extend(valid)
             complete &= (

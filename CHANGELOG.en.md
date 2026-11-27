@@ -10,6 +10,7 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 - **Breaking:** Polars is now optional; `to_polars()` needs `cwa[polars]`. All three exports are built with Narwhals, and `cwa[polars]`, `cwa[pandas]` and `cwa[arrow]` install independently. String and list columns from `to_arrow()` and `to_pandas()` now use the Arrow `string` and `list` types instead of `large_string` and `large_list`; values are unchanged.
 - Distances are computed with GeographicLib; PyProj is an optional accelerator, `cwa[fast]`, used automatically when installed. The two agree to within nanometres.
+- **Breaking:** Shapely, and the NumPy it depends on, moved to the optional `cwa[geo]`. Warning queries by coordinates, `Alert.contains()` and `Alert.geometry` need it and raise `MissingDependencyError` without it; filtering by county or township is unaffected. The new `Alert.polygons` keeps the published polygons as WGS84 coordinates and replaces the `geometry` constructor argument of `Alert`; `Alert.geometry` is now a property derived from it.
 
 ## [0.1.1] - 2026-11-27
 

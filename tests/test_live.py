@@ -97,6 +97,7 @@ def test_stations_and_observations_near_taipei_101(client: CWA) -> None:
 
 
 def test_alerts_for_several_scopes(client: CWA) -> None:
+    pytest.importorskip("shapely")
     alerts = client.alerts.active([*TOWNSHIPS, TAIPEI_101])
     assert tuple(alerts) == (*TOWNSHIPS, TAIPEI_101)
     for alert_set in alerts.values():

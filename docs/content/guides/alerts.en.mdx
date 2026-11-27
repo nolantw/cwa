@@ -22,6 +22,8 @@ Without a location, all active warnings are returned. `alert.text` is the origin
 
 `affects()` and `contains()` return `Match.YES`, `Match.NO` or `Match.UNKNOWN`. Some warnings list only counties; a township then matches as `Match.UNKNOWN`, and the warning is still included in the results.
 
+Typhoon warnings also carry their published polygons: `alert.polygons` holds WGS84 coordinate rings. Filtering by county or township needs no extra. Queries by coordinates, `contains()` and the Shapely geometries in `alert.geometry` need `cwa[geo]`; without it they raise `MissingDependencyError`.
+
 ## Completeness
 
 When `alerts.complete` is `False`, part of the data is stale or incomplete, so an empty result does not mean there are no active warnings.

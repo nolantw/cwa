@@ -81,7 +81,7 @@ jobs:
           version: '0.13.9'
       - name: Run offline tests on every supported Python version
         env:
-          CWA_TEST_EXTRAS: arrow,fast,pandas,polars
+          CWA_TEST_EXTRAS: arrow,fast,geo,pandas,polars
         run: |
           for python in 3.13 3.14 3.15; do
             uv sync --locked --all-extras --python "$python"
@@ -93,7 +93,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           for python in 3.13 3.14 3.15; do
-            for CWA_TEST_EXTRAS in "" arrow fast pandas polars; do
+            for CWA_TEST_EXTRAS in "" arrow fast geo pandas polars; do
               export CWA_TEST_EXTRAS
               uv sync --locked --no-default-groups --group test --python "$python" ${CWA_TEST_EXTRAS:+--extra "$CWA_TEST_EXTRAS"}
               uv run --no-sync pytest
@@ -115,7 +115,7 @@ jobs:
           for python in 3.13 3.14 3.15; do
             for resolution in lowest-direct highest; do
               env="$RUNNER_TEMP/$python-$resolution"
-              uv pip compile pyproject.toml --extra arrow --extra fast --extra pandas --extra polars \
+              uv pip compile pyproject.toml --extra arrow --extra fast --extra geo --extra pandas --extra polars \
                 --python "$python" --resolution "$resolution" --only-binary :all: \
                 --output-file "$env.txt"
               uv venv --python "$python" "$env"

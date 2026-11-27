@@ -1,3 +1,4 @@
+import sys
 from datetime import datetime
 from typing import assert_type
 
@@ -14,6 +15,7 @@ from cwa import (
     County,
     DataValidationError,
     Match,
+    MissingDependencyError,
     Township,
 )
 
@@ -89,14 +91,63 @@ def test_active_warnings_spatial_certainty(monkeypatch: pytest.MonkeyPatch) -> N
         assert rain.affects(County.TAIPEI) is Match.YES
         assert rain.affects(Township.TAIPEI.XINYI) is Match.UNKNOWN
         assert rain.affects(County.KAOHSIUNG) is Match.NO
-        point = Coordinates(latitude=25, longitude=121)
-        assert rain.contains(point) is Match.UNKNOWN
-        assert cyclone.contains(point) is Match.YES
-        assert cyclone.contains(Coordinates(latitude=24, longitude=121)) is Match.NO
+        assert cyclone.polygons[0][0] == Coordinates(latitude=25, longitude=121)
         batch = client.alerts.active([County.KAOHSIUNG, "臺北市信義區", "臺北市信義區"])
         assert tuple(batch) == (County.KAOHSIUNG, Township.TAIPEI.XINYI)
         assert not batch[County.KAOHSIUNG]
         assert len(batch[Township.TAIPEI.XINYI]) == 2
+
+
+def test_coordinates_match_published_polygons(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("shapely")
+    monkeypatch.setattr("cwa._time.now", lambda: ALERT_AS_OF)
+    point = Coordinates(latitude=25, longitude=121)
+    with (
+        httpx2.Client(transport=httpx2.MockTransport(alert_response)) as http,
+        CWA("example", http_client=http) as client,
+    ):
+        rain, cyclone = client.alerts.active()
+        assert rain.contains(point) is Match.UNKNOWN
+        assert cyclone.contains(point) is Match.YES
+        assert cyclone.contains(Coordinates(latitude=24, longitude=121)) is Match.NO
+        assert len(cyclone.geometry) == 1
+        assert len(client.alerts.active(point)) == 2
+
+
+def test_self_intersecting_polygon_is_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("shapely")
+    monkeypatch.setattr("cwa._time.now", lambda: ALERT_AS_OF)
+    bowtie = "25,121 26,122 25,122 26,121 25,121"
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        if request.url.path.endswith("W-C0034-001"):
+            return httpx2.Response(200, content=cap_alert(polygon=bowtie).encode())
+        return alert_response(request)
+
+    with (
+        httpx2.Client(transport=httpx2.MockTransport(respond)) as http,
+        CWA("example", http_client=http) as client,
+    ):
+        (cyclone,) = client.alerts.active(alert_type=AlertType.TYPHOON)
+    assert len(cyclone.polygons) == 1
+    assert cyclone.geometry == ()
+    assert cyclone.contains(Coordinates(latitude=20, longitude=121)) is Match.UNKNOWN
+
+
+def test_coordinates_need_shapely(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("cwa._time.now", lambda: ALERT_AS_OF)
+    monkeypatch.setitem(sys.modules, "shapely", None)
+    with (
+        httpx2.Client(transport=httpx2.MockTransport(alert_response)) as http,
+        CWA("example", http_client=http) as client,
+    ):
+        (_, cyclone) = client.alerts.active(County.TAIPEI)
+        assert cyclone.affects(County.TAIPEI) is Match.YES
+        assert cyclone.polygons
+        with pytest.raises(MissingDependencyError, match=r"cwa\[geo\]"):
+            cyclone.geometry  # noqa: B018
+        with pytest.raises(MissingDependencyError, match=r"cwa\[geo\]"):
+            client.alerts.active(Coordinates(latitude=25, longitude=121))
 
 
 def test_xml_with_doctype_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -118,6 +169,7 @@ def test_xml_with_doctype_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_async_invalid_geometry_is_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("shapely")
     monkeypatch.setattr("cwa._time.now", lambda: ALERT_AS_OF)
 
     def respond(request: httpx2.Request) -> httpx2.Response:
