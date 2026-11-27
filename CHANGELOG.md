@@ -6,6 +6,8 @@
 
 ## [未發布]
 
+## [0.1.0] - 2026-11-27
+
 ### 新增
 
 - 同步用戶端 `CWA` 與非同步用戶端 `AsyncCWA`，以及不需建立用戶端的模組函式。
@@ -19,4 +21,5 @@
 - 以資料集編號讀取 JSON 或原始回應，以及預報資料集的型別化描述物件。
 - 用戶端內的記憶體快取，以 gzip 壓縮傳輸回應。
 
-[未發布]: https://github.com/nolantw/cwa/commits/main
+[未發布]: https://github.com/nolantw/cwa/compare/v0.1.0...main
+[0.1.0]: https://github.com/nolantw/cwa/releases/tag/v0.1.0
