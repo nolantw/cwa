@@ -6,6 +6,18 @@ import httpx2
 from ._alert_resource import AlertsResource, AsyncAlertsResource
 from ._cyclone_resource import AsyncTyphoonsResource, TyphoonsResource
 from ._datasets import AsyncDatasetResource, DatasetResource
+from ._domain_resources import (
+    AstronomyResource,
+    AsyncAstronomyResource,
+    AsyncClimateResource,
+    AsyncHealthResource,
+    AsyncMarineResource,
+    AsyncTsunamisResource,
+    ClimateResource,
+    HealthResource,
+    MarineResource,
+    TsunamisResource,
+)
 from ._earthquake_resource import AsyncEarthquakesResource, EarthquakesResource
 from ._forecast_resource import AsyncForecastResource, ForecastResource
 from ._station_resource import (
@@ -64,6 +76,11 @@ class CWA:
         self.earthquakes = EarthquakesResource(self.datasets)
         self.stations = StationsResource(self.datasets, settings)
         self.observations = ObservationsResource(self.datasets, settings)
+        self.tsunamis = TsunamisResource(self.datasets)
+        self.marine = MarineResource(self.datasets)
+        self.astronomy = AstronomyResource(self.datasets)
+        self.health = HealthResource(self.datasets)
+        self.climate = ClimateResource(self.datasets)
 
     def __enter__(self) -> Self:
         self._transport.settings.check_open()
@@ -122,6 +139,11 @@ class AsyncCWA:
         self.earthquakes = AsyncEarthquakesResource(self.datasets)
         self.stations = AsyncStationsResource(self.datasets, settings)
         self.observations = AsyncObservationsResource(self.datasets, settings)
+        self.tsunamis = AsyncTsunamisResource(self.datasets)
+        self.marine = AsyncMarineResource(self.datasets)
+        self.astronomy = AsyncAstronomyResource(self.datasets)
+        self.health = AsyncHealthResource(self.datasets)
+        self.climate = AsyncClimateResource(self.datasets)
 
     async def __aenter__(self) -> Self:
         self._transport.settings.check_open()

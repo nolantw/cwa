@@ -1,0 +1,120 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "M-A0085-001",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "CountyName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "健康氣象熱傷害指數及警示全台各鄉鎮五日逐三小時預報",
+  "DatasetId": "A0085-001",
+  "Locations": [
+   {
+    "CountyName": "澎湖縣",
+    "Location": [
+     {
+      "TownName": "望安鄉",
+      "Geocode": "10016050",
+      "Latitude": "23.35910034",
+      "Longitude": "119.49199680",
+      "Time": [
+       {
+        "IssueTime": "2026-11-29 00:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 18,
+         "HeatInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-28 06:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 20,
+         "HeatInjuryWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "七美鄉",
+      "Geocode": "10016060",
+      "Latitude": "23.20840073",
+      "Longitude": "119.41699980",
+      "Time": [
+       {
+        "IssueTime": "2026-11-29 03:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 18,
+         "HeatInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-29 09:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 21,
+         "HeatInjuryWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "CountyName": "彰化縣",
+    "Location": [
+     {
+      "TownName": "芬園鄉",
+      "Geocode": "10007090",
+      "Latitude": "24.01539993",
+      "Longitude": "120.62100220",
+      "Time": [
+       {
+        "IssueTime": "2026-12-01 00:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 13,
+         "HeatInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-12-02 06:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 20,
+         "HeatInjuryWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "竹塘鄉",
+      "Geocode": "10007250",
+      "Latitude": "23.86219978",
+      "Longitude": "120.41999820",
+      "Time": [
+       {
+        "IssueTime": "2026-11-30 09:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 25,
+         "HeatInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-12-01 00:00:00",
+        "WeatherElements": {
+         "HeatInjuryIndex": 13,
+         "HeatInjuryWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

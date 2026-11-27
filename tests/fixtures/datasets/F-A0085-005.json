@@ -1,0 +1,120 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "F-A0085-005",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "CountyName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "健康氣象溫差提醒指數及警示全臺各鄉鎮未來72小時逐3小時預報",
+  "DatasetId": "A0085-005",
+  "Locations": [
+   {
+    "CountyName": "基隆市",
+    "Location": [
+     {
+      "TownName": "安樂區",
+      "Geocode": "10017060",
+      "Latitude": "25.12280083",
+      "Longitude": "121.71499630",
+      "Time": [
+       {
+        "IssueTime": "2026-11-30T00:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 3,
+         "TemperatureDifferenceWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-27T12:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 4,
+         "TemperatureDifferenceWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "暖暖區",
+      "Geocode": "10017030",
+      "Latitude": "25.10190010",
+      "Longitude": "121.72799680",
+      "Time": [
+       {
+        "IssueTime": "2026-11-29T06:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 7,
+         "TemperatureDifferenceWarning": "注意"
+        }
+       },
+       {
+        "IssueTime": "2026-11-29T12:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 5,
+         "TemperatureDifferenceWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "CountyName": "彰化縣",
+    "Location": [
+     {
+      "TownName": "花壇鄉",
+      "Geocode": "10007080",
+      "Latitude": "24.03140068",
+      "Longitude": "120.52999880",
+      "Time": [
+       {
+        "IssueTime": "2026-11-27T18:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 4,
+         "TemperatureDifferenceWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-28T12:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 5,
+         "TemperatureDifferenceWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "溪州鄉",
+      "Geocode": "10007260",
+      "Latitude": "23.85339928",
+      "Longitude": "120.49099730",
+      "Time": [
+       {
+        "IssueTime": "2026-11-29T15:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 10,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       },
+       {
+        "IssueTime": "2026-11-29T21:00:00+08:00",
+        "WeatherElements": {
+         "TemperatureDifferenceIndex": 7,
+         "TemperatureDifferenceWarning": "注意"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

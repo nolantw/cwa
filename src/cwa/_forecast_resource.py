@@ -3,6 +3,7 @@ from typing import Literal, overload
 from . import _time
 from ._batch import BatchResult, load_async, load_sync
 from ._datasets import AsyncDatasetResource, DatasetResource
+from ._domain_resources import AsyncForecastExtras, ForecastExtras
 from ._forecast_dataset import TownshipForecastDataset
 from ._forecast_models import Forecast, ForecastCollection
 from ._forecast_plan import ErrorMode, Plan, Product
@@ -11,7 +12,7 @@ from ._transport import Settings
 from .locations import BatchScope, Township, TownshipInput
 
 
-class ForecastResource:
+class ForecastResource(ForecastExtras):
     def __init__(self, datasets: DatasetResource, settings: Settings) -> None:
         self._datasets = datasets
         self._settings = settings
@@ -63,7 +64,7 @@ class ForecastResource:
         return plan.normalize(data, failed)
 
 
-class AsyncForecastResource:
+class AsyncForecastResource(AsyncForecastExtras):
     def __init__(self, datasets: AsyncDatasetResource, settings: Settings) -> None:
         self._datasets = datasets
         self._settings = settings

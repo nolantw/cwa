@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from datetime import timedelta
-from typing import overload
+from typing import Any, cast, overload
 
 from ._geo import Point, PointInput
 from ._observation_data import (
@@ -16,18 +16,24 @@ from ._observation_data import (
     Station,
     WindDirection,
 )
+from ._rainfall_data import DailyUV, RainfallObservation
 from ._station_resource import StationInput
 from .locations import Coordinates, Township
 
 __all__ = [
+    "DailyUV",
     "DirectionKind",
     "LocatedObservation",
     "Observation",
     "ObservedPrecipitation",
     "ObservedWind",
+    "RainfallObservation",
     "WindDirection",
     "latest",
     "nearest",
+    "rainfall",
+    "staffed",
+    "uv",
 ]
 
 
@@ -96,4 +102,99 @@ def nearest(
             )
         return client.observations.nearest(
             location, max_distance_km=max_distance_km, max_age=max_age
+        )
+
+
+@overload
+def rainfall(station: None = None) -> tuple[RainfallObservation, ...]: ...
+@overload
+def rainfall(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    station: str,
+) -> RainfallObservation: ...
+@overload
+def rainfall(station: Sequence[str]) -> Mapping[str, RainfallObservation]: ...
+def rainfall(
+    station: str | Sequence[str] | None = None,
+) -> (
+    RainfallObservation
+    | Mapping[str, RainfallObservation]
+    | tuple[RainfallObservation, ...]
+):
+    """Return the latest rain gauge accumulations.
+
+    Examples:
+        ```python
+        from cwa import observations
+
+        result = observations.rainfall("C0A9C0")
+        ```
+    """
+    from ._client import CWA
+
+    with CWA() as client:
+        fetch: Any = client.observations.rainfall
+        return cast(
+            RainfallObservation
+            | Mapping[str, RainfallObservation]
+            | tuple[RainfallObservation, ...],
+            fetch(station),
+        )
+
+
+@overload
+def uv(station: None = None) -> tuple[DailyUV, ...]: ...
+@overload
+def uv(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    station: str,
+) -> DailyUV: ...
+@overload
+def uv(station: Sequence[str]) -> Mapping[str, DailyUV]: ...
+def uv(
+    station: str | Sequence[str] | None = None,
+) -> DailyUV | Mapping[str, DailyUV] | tuple[DailyUV, ...]:
+    """Return today's maximum UV index at each station.
+
+    Examples:
+        ```python
+        from cwa import observations
+
+        result = observations.uv("466920")
+        ```
+    """
+    from ._client import CWA
+
+    with CWA() as client:
+        fetch: Any = client.observations.uv
+        return cast(
+            DailyUV | Mapping[str, DailyUV] | tuple[DailyUV, ...], fetch(station)
+        )
+
+
+@overload
+def staffed(station: None = None) -> tuple[Observation, ...]: ...
+@overload
+def staffed(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    station: str,
+) -> Observation: ...
+@overload
+def staffed(station: Sequence[str]) -> Mapping[str, Observation]: ...
+def staffed(
+    station: str | Sequence[str] | None = None,
+) -> Observation | Mapping[str, Observation] | tuple[Observation, ...]:
+    """Return the latest observations from staffed stations.
+
+    Examples:
+        ```python
+        from cwa import observations
+
+        result = observations.staffed("466920")
+        ```
+    """
+    from ._client import CWA
+
+    with CWA() as client:
+        fetch: Any = client.observations.staffed
+        return cast(
+            Observation | Mapping[str, Observation] | tuple[Observation, ...],
+            fetch(station),
         )

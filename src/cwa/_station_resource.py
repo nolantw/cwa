@@ -6,6 +6,7 @@ from typing import overload
 from . import _time
 from ._batch import require_sequence
 from ._datasets import AsyncDatasetResource, DatasetResource
+from ._domain_resources import AsyncObservationExtras, ObservationExtras
 from ._geo import Point, PointInput, coordinates, resolve_point, validate_distance
 from ._observation_data import (
     DEFAULT_AGE,
@@ -212,7 +213,7 @@ class AsyncStationsResource:
         )
 
 
-class ObservationsResource:
+class ObservationsResource(ObservationExtras):
     def __init__(self, datasets: DatasetResource, settings: Settings) -> None:
         self._datasets = datasets
         self._settings = settings
@@ -285,7 +286,7 @@ class ObservationsResource:
         )
 
 
-class AsyncObservationsResource:
+class AsyncObservationsResource(AsyncObservationExtras):
     def __init__(self, datasets: AsyncDatasetResource, settings: Settings) -> None:
         self._datasets = datasets
         self._settings = settings

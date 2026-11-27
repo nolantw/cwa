@@ -1,0 +1,120 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "F-A0085-003",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "CountyName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "健康氣象冷傷害指數及警示全臺各鄉鎮未來72小時逐3小時預報",
+  "DatasetId": "A0085-003",
+  "Locations": [
+   {
+    "CountyName": "苗栗縣",
+    "Location": [
+     {
+      "TownName": "公館鄉",
+      "Geocode": "10005090",
+      "Latitude": "24.50760078",
+      "Longitude": "120.81999970",
+      "Time": [
+       {
+        "IssueTime": "2026-11-27 09:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 22,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-27 12:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 26,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "泰安鄉",
+      "Geocode": "10005180",
+      "Latitude": "24.44899940",
+      "Longitude": "120.90000150",
+      "Time": [
+       {
+        "IssueTime": "2026-11-27 15:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 24,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-28 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 15,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "CountyName": "宜蘭縣",
+    "Location": [
+     {
+      "TownName": "宜蘭市",
+      "Geocode": "10002010",
+      "Latitude": "24.75370026",
+      "Longitude": "121.74500270",
+      "Time": [
+       {
+        "IssueTime": "2026-11-27 18:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 24,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-28 15:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 21,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "員山鄉",
+      "Geocode": "10002070",
+      "Latitude": "24.74530029",
+      "Longitude": "121.71499630",
+      "Time": [
+       {
+        "IssueTime": "2026-11-29 03:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 14,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "IssueTime": "2026-11-28 03:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 19,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "C-B0074-001",
+  "fields": [
+   {
+    "id": "StationID",
+    "type": "String"
+   },
+   {
+    "id": "StationName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "data": {
+   "stationStatus": {
+    "station": [
+     {
+      "status": "已撤銷",
+      "StationID": "466921",
+      "StationName": "臺北(師院)",
+      "StationNameEN": "TAIPEI",
+      "StationAltitude": "6.1",
+      "StationLongitude": "121.513225",
+      "StationLatitude": "25.036275",
+      "CountyName": "臺北市",
+      "Location": "中正區公園路",
+      "StationStartDate": "1992-02-01",
+      "StationEndDate": "1997-09-01",
+      "Notes": "1997年9月遷回原址。",
+      "OriginalStationID": "",
+      "NewStationID": ""
+     },
+     {
+      "status": "現存測站",
+      "StationID": "466900",
+      "StationName": "淡水",
+      "StationNameEN": "TAMSUI",
+      "StationAltitude": "19.0",
+      "StationLongitude": "121.448906",
+      "StationLatitude": "25.164889",
+      "CountyName": "新北市",
+      "Location": "淡水區中正東路42巷6號",
+      "StationStartDate": "1942-10-01",
+      "StationEndDate": "",
+      "Notes": "",
+      "OriginalStationID": "",
+      "NewStationID": ""
+     }
+    ]
+   }
+  }
+ }
+}

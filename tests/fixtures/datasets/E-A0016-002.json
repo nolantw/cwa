@@ -1,0 +1,303 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "E-A0016-002",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "IssueTime",
+    "type": "Timestamp"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "Earthquake Report",
+  "Earthquake": [
+   {
+    "IssueTime": "2026-11-26T17:27:23+08:00",
+    "ValidTime": {
+     "EndTime": "2026-11-27T01:27:23+08:00"
+    },
+    "EarthquakeNo": 115000,
+    "ReportType": "Earthquake Report",
+    "ReportColor": "Green",
+    "ReportContent": "Magnitude 3.1 earthquake occurred at 11/26-17:24 in Taiwan. Epicenter was about 29.4 km NNE of Hualien County Hall. Highest intensity was 2 around Hualien County, Yilan County.",
+    "Web": "https://scweb.cwa.gov.tw/en-US/earthquake/details/2026112617245331",
+    "EarthquakeInfo": {
+     "OriginTime": "2026-11-26T17:24:53+08:00",
+     "Source": "Central Weather Administration, Taiwan",
+     "FocalDepth": 11.0,
+     "Epicenter": {
+      "Location": "29.4 km NNE of Hualien County Hall",
+      "EpicenterLatitude": 24.25,
+      "EpicenterLongitude": 121.68
+     },
+     "EarthquakeMagnitude": {
+      "MagnitudeType": "ML",
+      "MagnitudeValue": 3.1
+     }
+    },
+    "Intensity": {
+     "ShakingArea": [
+      {
+       "AreaDesc": "Hualien County area",
+       "CountyName": "Hualien County",
+       "InfoStatus": "observe",
+       "AreaIntensity": "2",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 8.1,
+          "NSComponent": 6.18,
+          "VComponent": 6.57,
+          "IntScaleValue": 7.1
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.15,
+          "NSComponent": 0.09,
+          "VComponent": 0.11,
+          "IntScaleValue": 0.17
+         },
+         "StationName": "Heping",
+         "StationID": "EHP",
+         "InfoStatus": "observe",
+         "BackAzimuth": 225.99,
+         "EpicenterDistance": 9.4,
+         "SeismicIntensity": "2",
+         "StationLatitude": 24.309,
+         "StationLongitude": 121.749
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 12.61,
+          "NSComponent": 12.97,
+          "VComponent": 3.81,
+          "IntScaleValue": 4.09
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.1,
+          "NSComponent": 0.14,
+          "VComponent": 0.03,
+          "IntScaleValue": 0.14
+         },
+         "StationName": "Taroko",
+         "StationID": "ETL",
+         "InfoStatus": "observe",
+         "BackAzimuth": 30.96,
+         "EpicenterDistance": 11.83,
+         "SeismicIntensity": "2",
+         "StationLatitude": 24.159,
+         "StationLongitude": 121.623
+        }
+       ]
+      },
+      {
+       "AreaDesc": "Yilan County area",
+       "CountyName": "Yilan County",
+       "InfoStatus": "observe",
+       "AreaIntensity": "2",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 7.9,
+          "NSComponent": 5.5,
+          "VComponent": 2.05,
+          "IntScaleValue": 2.65
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.06,
+          "NSComponent": 0.06,
+          "VComponent": 0.02,
+          "IntScaleValue": 0.07
+         },
+         "StationName": "Nan-ao",
+         "StationID": "ENA",
+         "InfoStatus": "observe",
+         "BackAzimuth": 199.0,
+         "EpicenterDistance": 20.62,
+         "SeismicIntensity": "2",
+         "StationLatitude": 24.426,
+         "StationLongitude": 121.749
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 1.2,
+          "NSComponent": 1.41,
+          "VComponent": 0.3,
+          "IntScaleValue": 1.23
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.02,
+          "NSComponent": 0.02,
+          "VComponent": 0.0,
+          "IntScaleValue": 0.03
+         },
+         "StationName": "Niudou",
+         "StationID": "ENT",
+         "InfoStatus": "observe",
+         "BackAzimuth": 165.57,
+         "EpicenterDistance": 44.41,
+         "SeismicIntensity": "1",
+         "StationLatitude": 24.638,
+         "StationLongitude": 121.574
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "IssueTime": "2026-11-26T08:46:32+08:00",
+    "ValidTime": {
+     "EndTime": "2026-11-26T16:46:32+08:00"
+    },
+    "EarthquakeNo": 115000,
+    "ReportType": "Earthquake Report",
+    "ReportColor": "Green",
+    "ReportContent": "Magnitude 3.7 earthquake occurred at 11/26-08:43 in Taiwan. Epicenter was about 35.1 km SSE of Yilan County Hall. Highest intensity was 1 around Yilan County, Hualien County.",
+    "Web": "https://scweb.cwa.gov.tw/en-US/earthquake/details/2026112608434737",
+    "EarthquakeInfo": {
+     "OriginTime": "2026-11-26T08:43:47+08:00",
+     "Source": "Central Weather Administration, Taiwan",
+     "FocalDepth": 46.4,
+     "Epicenter": {
+      "Location": "35.1 km SSE of Yilan County Hall",
+      "EpicenterLatitude": 24.43,
+      "EpicenterLongitude": 121.86
+     },
+     "EarthquakeMagnitude": {
+      "MagnitudeType": "ML",
+      "MagnitudeValue": 3.7
+     }
+    },
+    "Intensity": {
+     "ShakingArea": [
+      {
+       "AreaDesc": "Yilan County area",
+       "CountyName": "Yilan County",
+       "InfoStatus": "observe",
+       "AreaIntensity": "1",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 5.2,
+          "NSComponent": 3.56,
+          "VComponent": 1.3,
+          "IntScaleValue": 2.49
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.07,
+          "NSComponent": 0.05,
+          "VComponent": 0.02,
+          "IntScaleValue": 0.08
+         },
+         "StationName": "Nan-ao",
+         "StationID": "ENA",
+         "InfoStatus": "observe",
+         "BackAzimuth": 89.75,
+         "EpicenterDistance": 11.12,
+         "SeismicIntensity": "1",
+         "StationLatitude": 24.426,
+         "StationLongitude": 121.749
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 0.69,
+          "NSComponent": 1.25,
+          "VComponent": 0.31,
+          "IntScaleValue": 1.09
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.02,
+          "NSComponent": 0.03,
+          "VComponent": 0.01,
+          "IntScaleValue": 0.03
+         },
+         "StationName": "Su-ao",
+         "StationID": "TWC",
+         "InfoStatus": "observe",
+         "BackAzimuth": 180.38,
+         "EpicenterDistance": 20.18,
+         "SeismicIntensity": "1",
+         "StationLatitude": 24.608,
+         "StationLongitude": 121.86
+        }
+       ]
+      },
+      {
+       "AreaDesc": "Hualien County area",
+       "CountyName": "Hualien County",
+       "InfoStatus": "observe",
+       "AreaIntensity": "1",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 1.35,
+          "NSComponent": 1.49,
+          "VComponent": 0.87,
+          "IntScaleValue": 1.13
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.02,
+          "NSComponent": 0.03,
+          "VComponent": 0.02,
+          "IntScaleValue": 0.03
+         },
+         "StationName": "Heping",
+         "StationID": "EHP",
+         "InfoStatus": "observe",
+         "BackAzimuth": 40.41,
+         "EpicenterDistance": 17.1,
+         "SeismicIntensity": "1",
+         "StationLatitude": 24.309,
+         "StationLongitude": 121.749
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 2.03,
+          "NSComponent": 1.77,
+          "VComponent": 0.71,
+          "IntScaleValue": 1.34
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.02,
+          "NSComponent": 0.03,
+          "VComponent": 0.01,
+          "IntScaleValue": 0.04
+         },
+         "StationName": "Taroko",
+         "StationID": "ETL",
+         "InfoStatus": "observe",
+         "BackAzimuth": 38.86,
+         "EpicenterDistance": 38.14,
+         "SeismicIntensity": "1",
+         "StationLatitude": 24.159,
+         "StationLongitude": 121.623
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

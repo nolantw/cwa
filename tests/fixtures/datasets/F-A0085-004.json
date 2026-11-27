@@ -1,0 +1,136 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "F-A0085-004",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "CountyName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "健康氣象溫差提醒指數及警示全臺各鄉鎮五日預報",
+  "DatasetId": "A0085-004",
+  "Locations": [
+   {
+    "CountyName": "嘉義縣",
+    "Location": [
+     {
+      "TownName": "新港鄉",
+      "Geocode": "10010070",
+      "Latitude": "23.55380058",
+      "Longitude": "120.33899690",
+      "Time": [
+       {
+        "StartTime": "2026-11-30T06:00:00+08:00",
+        "EndTime": "2026-12-01T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 25,
+         "MinTemperature": 17,
+         "TemperatureDifferenceWarning": "注意"
+        }
+       },
+       {
+        "StartTime": "2026-12-01T06:00:00+08:00",
+        "EndTime": "2026-12-02T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 26,
+         "MinTemperature": 17,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "番路鄉",
+      "Geocode": "10010160",
+      "Latitude": "23.46629906",
+      "Longitude": "120.54599760",
+      "Time": [
+       {
+        "StartTime": "2026-11-28T18:00:00+08:00",
+        "EndTime": "2026-11-29T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 25,
+         "MinTemperature": 15,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       },
+       {
+        "StartTime": "2026-11-30T06:00:00+08:00",
+        "EndTime": "2026-12-01T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 24,
+         "MinTemperature": 15,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "CountyName": "雲林縣",
+    "Location": [
+     {
+      "TownName": "大埤鄉",
+      "Geocode": "10009080",
+      "Latitude": "23.64749908",
+      "Longitude": "120.42299650",
+      "Time": [
+       {
+        "StartTime": "2026-12-02T06:00:00+08:00",
+        "EndTime": "2026-12-03T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 27,
+         "MinTemperature": 18,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       },
+       {
+        "StartTime": "2026-12-01T06:00:00+08:00",
+        "EndTime": "2026-12-02T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 26,
+         "MinTemperature": 17,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "西螺鎮",
+      "Geocode": "10009040",
+      "Latitude": "23.79949951",
+      "Longitude": "120.45800020",
+      "Time": [
+       {
+        "StartTime": "2026-11-30T06:00:00+08:00",
+        "EndTime": "2026-12-01T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 25,
+         "MinTemperature": 17,
+         "TemperatureDifferenceWarning": "注意"
+        }
+       },
+       {
+        "StartTime": "2026-12-01T06:00:00+08:00",
+        "EndTime": "2026-12-02T06:00:00+08:00",
+        "WeatherElements": {
+         "MaxTemperature": 26,
+         "MinTemperature": 17,
+         "TemperatureDifferenceWarning": "警戒"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

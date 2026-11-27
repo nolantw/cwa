@@ -156,3 +156,7 @@ COUNTY_FORECASTS = MappingProxyType(
     }
 )
 """Short-range and week-long forecast products keyed by county."""
+
+# F-D0047-093 merges up to five county products named by the locationId
+# parameter, for example {"locationId": "F-D0047-061,F-D0047-063"}.
+TOWNSHIP_FORECAST_QUERY = Dataset("F-D0047-093", TownshipForecastDataset.model_validate)

@@ -1,0 +1,52 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "O-A0006-002",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "StationName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "datasetInfo": {
+   "datasetDescription": "備註： - 表示無觀測資料； ** 表示該年度月平均資料有缺，不計算年平均值。"
+  },
+  "location": {
+   "weatherElement": [
+    {
+     "elementName": "累年臭氧全量累年平均值",
+     "time": [
+      {
+       "Date": "1991",
+       "Ozone": "**"
+      },
+      {
+       "Date": "1992",
+       "Ozone": "**"
+      }
+     ]
+    },
+    {
+     "elementName": "累年臭氧全量累年月平均值最低",
+     "time": [
+      {
+       "Date": "01",
+       "Ozone": "229"
+      },
+      {
+       "Date": "02",
+       "Ozone": "229"
+      }
+     ]
+    }
+   ],
+   "StationName": "臺北站"
+  }
+ }
+}

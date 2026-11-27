@@ -1,6 +1,8 @@
 import os
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -123,3 +125,65 @@ def test_cyclone_analysis(client: CWA) -> None:
             assert datetime.now(UTC) - cyclone.analyzed_at <= timedelta(hours=12)
         forecast_times = [point.valid_at for point in cyclone.forecast_track]
         assert forecast_times == sorted(set(forecast_times))
+
+
+def test_every_typed_dataset_decodes(client: CWA) -> None:
+    descriptors: list[datasets.Dataset[Any]] = [
+        datasets.COUNTY_36_HOURS,
+        datasets.TIDES,
+        datasets.SEA_48_HOURS,
+        datasets.HEAT_INJURY,
+        datasets.COLD_INJURY_DAILY,
+        datasets.COLD_INJURY_3_HOURLY,
+        datasets.TEMPERATURE_DIFFERENCE_DAILY,
+        datasets.TEMPERATURE_DIFFERENCE_3_HOURLY,
+        datasets.RAIN_GAUGES,
+        datasets.STAFFED_OBSERVATIONS,
+        datasets.DAILY_UV,
+        datasets.OZONE,
+        datasets.TSUNAMIS,
+        *datasets.ENGLISH_REPORTS,
+        datasets.DAILY_CLIMATE,
+        datasets.RAINFALL_RECORDS,
+        datasets.CLIMATE_NORMALS,
+        datasets.STAFFED_STATION_HISTORY,
+        datasets.AUTOMATIC_STATION_HISTORY,
+        datasets.SUN,
+        datasets.MOON,
+    ]
+    decoded = client.datasets.get(descriptors)
+    assert list(decoded) == descriptors
+    merged = client.datasets.get(
+        datasets.TOWNSHIP_FORECAST_QUERY,
+        params={"locationId": "F-D0047-061,F-D0047-063"},
+    )
+    assert len(merged.records.locations) == 2
+
+
+def test_tides_sea_sky_and_health(client: CWA) -> None:
+    tides = client.marine.tides("花蓮縣吉安鄉")
+    assert tides.days and tides.days[0].tides
+    assert client.marine.sea()
+    sun = client.astronomy.sun([County.TAIPEI, County.KAOHSIUNG])
+    assert all(day.rise is not None for day in sun.values())
+    taipei_today = datetime.now(UTC).astimezone(ZoneInfo("Asia/Taipei")).date()
+    assert client.astronomy.moon("臺北市").date == taipei_today
+    heat = client.health.heat_injury(Township.TAIPEI.XINYI)
+    assert heat.periods and heat.township is Township.TAIPEI.XINYI
+    assert client.health.cold_injury(Township.TAIPEI.XINYI, hourly=True).periods
+    assert client.health.temperature_difference(Township.TAIPEI.XINYI).periods
+
+
+def test_climate_observations_and_reports(client: CWA) -> None:
+    assert client.climate.daily("466920").temperatures
+    assert client.climate.normals("466920").months
+    assert client.climate.stations("466920").status
+    assert client.climate.ozone()
+    assert client.forecast.county(County.TAIPEI).periods
+    assert client.observations.rainfall()
+    assert client.observations.uv()
+    assert client.observations.staffed("466920").station.id == "466920"
+    assert client.alerts.hazards().complete
+    assert client.tsunamis.recent(limit=1)
+    english = client.earthquakes.recent(limit=3, language="en")
+    assert all(report.source.dataset_id.endswith("-002") for report in english)

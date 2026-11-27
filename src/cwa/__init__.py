@@ -2,11 +2,16 @@
 
 from . import (
     alerts,
+    astronomy,
+    climate,
     datasets,
     earthquakes,
     forecast,
+    health,
+    marine,
     observations,
     stations,
+    tsunamis,
     typhoons,
     weather,
 )
@@ -116,11 +121,16 @@ __all__ = [
     "WindDirection",
     "WindForecast",
     "alerts",
+    "astronomy",
+    "climate",
     "datasets",
     "earthquakes",
     "forecast",
+    "health",
+    "marine",
     "observations",
     "stations",
+    "tsunamis",
     "typhoons",
     "weather",
 ]

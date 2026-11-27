@@ -1,0 +1,303 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "E-A0015-002",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "IssueTime",
+    "type": "Timestamp"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "Earthquake Report",
+  "Earthquake": [
+   {
+    "IssueTime": "2026-11-25T16:52:14+08:00",
+    "ValidTime": {
+     "EndTime": "2026-11-26T00:52:14+08:00"
+    },
+    "EarthquakeNo": 115081,
+    "ReportType": "Earthquake Report",
+    "ReportColor": "Yellow",
+    "ReportContent": "Magnitude 5.5 earthquake occurred at 11/25-16:47 in Taiwan. Epicenter was about 101.9 km SSE of Taitung County Hall. Highest intensity was 4 around Taitung County.",
+    "Web": "https://scweb.cwa.gov.tw/en-US/earthquake/details/2026112516471755081",
+    "EarthquakeInfo": {
+     "OriginTime": "2026-11-25T16:47:17+08:00",
+     "Source": "Central Weather Administration, Taiwan",
+     "FocalDepth": 16.7,
+     "Epicenter": {
+      "Location": "101.9 km SSE of Taitung County Hall",
+      "EpicenterLatitude": 21.88,
+      "EpicenterLongitude": 121.46
+     },
+     "EarthquakeMagnitude": {
+      "MagnitudeType": "ML",
+      "MagnitudeValue": 5.5
+     }
+    },
+    "Intensity": {
+     "ShakingArea": [
+      {
+       "AreaDesc": "Taitung County area",
+       "CountyName": "Taitung County",
+       "InfoStatus": "observe",
+       "AreaIntensity": "4",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 51.81,
+          "NSComponent": 53.85,
+          "VComponent": 12.58,
+          "IntScaleValue": 44.69
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 1.5,
+          "NSComponent": 1.29,
+          "VComponent": 0.43,
+          "IntScaleValue": 1.5
+         },
+         "StationName": "Lanyu",
+         "StationID": "LAY",
+         "InfoStatus": "observe",
+         "BackAzimuth": 211.02,
+         "EpicenterDistance": 20.36,
+         "SeismicIntensity": "4",
+         "StationLatitude": 22.037,
+         "StationLongitude": 121.558
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 1.06,
+          "NSComponent": 1.14,
+          "VComponent": 0.78,
+          "IntScaleValue": 1.22
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.07,
+          "NSComponent": 0.06,
+          "VComponent": 0.05,
+          "IntScaleValue": 0.09
+         },
+         "StationName": "Dawu",
+         "StationID": "TAW",
+         "InfoStatus": "observe",
+         "BackAzimuth": 132.78,
+         "EpicenterDistance": 77.71,
+         "SeismicIntensity": "1",
+         "StationLatitude": 22.356,
+         "StationLongitude": 120.904
+        }
+       ]
+      },
+      {
+       "AreaDesc": "Pingtung County area",
+       "CountyName": "Pingtung County",
+       "InfoStatus": "observe",
+       "AreaIntensity": "2",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 3.84,
+          "NSComponent": 2.17,
+          "VComponent": 1.4,
+          "IntScaleValue": 4.08
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.26,
+          "NSComponent": 0.22,
+          "VComponent": 0.15,
+          "IntScaleValue": 0.29
+         },
+         "StationName": "Eluanbi",
+         "StationID": "SEB",
+         "InfoStatus": "observe",
+         "BackAzimuth": 92.14,
+         "EpicenterDistance": 62.18,
+         "SeismicIntensity": "2",
+         "StationLatitude": 21.901,
+         "StationLongitude": 120.855
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 3.37,
+          "NSComponent": 3.08,
+          "VComponent": 1.29,
+          "IntScaleValue": 3.47
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.17,
+          "NSComponent": 0.13,
+          "VComponent": 0.11,
+          "IntScaleValue": 0.2
+         },
+         "StationName": "Manzhou",
+         "StationID": "SMS",
+         "InfoStatus": "observe",
+         "BackAzimuth": 103.69,
+         "EpicenterDistance": 65.83,
+         "SeismicIntensity": "2",
+         "StationLatitude": 22.021,
+         "StationLongitude": 120.837
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "IssueTime": "2026-11-16T07:50:02+08:00",
+    "ValidTime": {
+     "EndTime": "2026-11-16T15:50:02+08:00"
+    },
+    "EarthquakeNo": 115080,
+    "ReportType": "Earthquake Report",
+    "ReportColor": "Green",
+    "ReportContent": "Magnitude 4.0 earthquake occurred at 11/16-07:47 in Taiwan. Epicenter was about 5.9 km WNW of Tainan City Hall. Highest intensity was 3 around Tainan City.",
+    "Web": "https://scweb.cwa.gov.tw/en-US/earthquake/details/2026111607470740080",
+    "EarthquakeInfo": {
+     "OriginTime": "2026-11-16T07:47:07+08:00",
+     "Source": "Central Weather Administration, Taiwan",
+     "FocalDepth": 14.0,
+     "Epicenter": {
+      "Location": "5.9 km WNW of Tainan City Hall",
+      "EpicenterLatitude": 23.02,
+      "EpicenterLongitude": 120.14
+     },
+     "EarthquakeMagnitude": {
+      "MagnitudeType": "ML",
+      "MagnitudeValue": 4.0
+     }
+    },
+    "Intensity": {
+     "ShakingArea": [
+      {
+       "AreaDesc": "Tainan City area",
+       "CountyName": "Tainan City",
+       "InfoStatus": "observe",
+       "AreaIntensity": "3",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 20.95,
+          "NSComponent": 27.41,
+          "VComponent": 18.17,
+          "IntScaleValue": 23.46
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.63,
+          "NSComponent": 0.85,
+          "VComponent": 0.35,
+          "IntScaleValue": 1.02
+         },
+         "StationName": "Tainan City",
+         "StationID": "TAI",
+         "InfoStatus": "observe",
+         "BackAzimuth": 292.31,
+         "EpicenterDistance": 7.69,
+         "SeismicIntensity": "3",
+         "StationLatitude": 22.993,
+         "StationLongitude": 120.205
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 10.59,
+          "NSComponent": 4.93,
+          "VComponent": 3.33,
+          "IntScaleValue": 10.76
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.45,
+          "NSComponent": 0.22,
+          "VComponent": 0.11,
+          "IntScaleValue": 0.5
+         },
+         "StationName": "Yongkang",
+         "StationID": "TAI1",
+         "InfoStatus": "observe",
+         "BackAzimuth": 258.82,
+         "EpicenterDistance": 10.58,
+         "SeismicIntensity": "3",
+         "StationLatitude": 23.038,
+         "StationLongitude": 120.237
+        }
+       ]
+      },
+      {
+       "AreaDesc": "Kaohsiung City area",
+       "CountyName": "Kaohsiung City",
+       "InfoStatus": "observe",
+       "AreaIntensity": "2",
+       "EqStation": [
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 6.31,
+          "NSComponent": 4.83,
+          "VComponent": 2.23,
+          "IntScaleValue": 5.12
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.13,
+          "NSComponent": 0.08,
+          "VComponent": 0.05,
+          "IntScaleValue": 0.13
+         },
+         "StationName": "Luzhu",
+         "StationID": "D009",
+         "InfoStatus": "observe",
+         "BackAzimuth": 321.89,
+         "EpicenterDistance": 21.43,
+         "SeismicIntensity": "2",
+         "StationLatitude": 22.868,
+         "StationLongitude": 120.264
+        },
+        {
+         "pga": {
+          "unit": "gal",
+          "EWComponent": 1.1,
+          "NSComponent": 0.93,
+          "VComponent": 0.36,
+          "IntScaleValue": 1.19
+         },
+         "pgv": {
+          "unit": "kine",
+          "EWComponent": 0.04,
+          "NSComponent": 0.04,
+          "VComponent": 0.03,
+          "IntScaleValue": 0.04
+         },
+         "StationName": "Nanzi",
+         "StationID": "KAUH",
+         "InfoStatus": "observe",
+         "BackAzimuth": 330.44,
+         "EpicenterDistance": 36.83,
+         "SeismicIntensity": "1",
+         "StationLatitude": 22.731,
+         "StationLongitude": 120.312
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

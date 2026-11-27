@@ -1,0 +1,116 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "C-B0024-001",
+  "fields": [
+   {
+    "id": "StationName",
+    "type": "String"
+   },
+   {
+    "id": "StationID",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "location": [
+   {
+    "station": {
+     "StationID": "466881",
+     "StationName": "新北",
+     "StationNameEN": "New Taipei",
+     "StationAttribute": "署屬有人氣象站"
+    },
+    "stationObsTimes": {
+     "stationObsTime": [
+      {
+       "weatherElements": {
+        "AirPressure": "1016.5",
+        "AirTemperature": "18.1",
+        "RelativeHumidity": "85",
+        "WindSpeed": "0.6",
+        "WindDirection": "X,X",
+        "Precipitation": "0.0",
+        "SunshineDuration": "0.0"
+       },
+       "DateTime": "2026-11-26T01:00:00+08:00"
+      },
+      {
+       "weatherElements": {
+        "AirPressure": "1016.2",
+        "AirTemperature": "18.1",
+        "RelativeHumidity": "82",
+        "WindSpeed": "0.9",
+        "WindDirection": "X,X",
+        "Precipitation": "0.0",
+        "SunshineDuration": "0.0"
+       },
+       "DateTime": "2026-11-26T02:00:00+08:00"
+      }
+     ]
+    },
+    "stationObsStatistics": {
+     "AirTemperature": {
+      "daily": [
+       {
+        "Date": "2026-11-26",
+        "Maximum": "23.4",
+        "Minimum": "17.1",
+        "Mean": "19.2"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "station": {
+     "StationID": "466900",
+     "StationName": "淡水",
+     "StationNameEN": "Tamsui",
+     "StationAttribute": "署屬有人氣象站"
+    },
+    "stationObsTimes": {
+     "stationObsTime": [
+      {
+       "weatherElements": {
+        "AirPressure": "1017.2",
+        "AirTemperature": "20.0",
+        "RelativeHumidity": "72",
+        "WindSpeed": "2.3",
+        "WindDirection": "X,X",
+        "Precipitation": "0.0",
+        "SunshineDuration": "0.0"
+       },
+       "DateTime": "2026-11-26T01:00:00+08:00"
+      },
+      {
+       "weatherElements": {
+        "AirPressure": "1017.3",
+        "AirTemperature": "18.7",
+        "RelativeHumidity": "85",
+        "WindSpeed": "1.2",
+        "WindDirection": "X,X",
+        "Precipitation": "T",
+        "SunshineDuration": "0.0"
+       },
+       "DateTime": "2026-11-26T02:00:00+08:00"
+      }
+     ]
+    },
+    "stationObsStatistics": {
+     "AirTemperature": {
+      "daily": [
+       {
+        "Date": "2026-11-26",
+        "Maximum": "21.6",
+        "Minimum": "17.7",
+        "Mean": "19.2"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "F-A0085-002",
+  "fields": [
+   {
+    "id": "datasetDescription",
+    "type": "String"
+   },
+   {
+    "id": "CountyName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "datasetDescription": "健康氣象冷傷害指數及警示全臺各鄉鎮五日預報",
+  "DatasetId": "A0085-002",
+  "Locations": [
+   {
+    "CountyName": "桃園市",
+    "Location": [
+     {
+      "TownName": "大溪區",
+      "Geocode": "68000030",
+      "Latitude": "24.88229942",
+      "Longitude": "121.27899930",
+      "Time": [
+       {
+        "StartTime": "2026-12-02 06:00:00",
+        "EndTime": "2026-12-03 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 17,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "StartTime": "2026-11-30 06:00:00",
+        "EndTime": "2026-12-01 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 12,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "龜山區",
+      "Geocode": "68000070",
+      "Latitude": "24.99430084",
+      "Longitude": "121.33000180",
+      "Time": [
+       {
+        "StartTime": "2026-12-02 06:00:00",
+        "EndTime": "2026-12-03 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 19,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "StartTime": "2026-11-29 06:00:00",
+        "EndTime": "2026-11-30 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 12,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "CountyName": "雲林縣",
+    "Location": [
+     {
+      "TownName": "西螺鎮",
+      "Geocode": "10009040",
+      "Latitude": "23.79949951",
+      "Longitude": "120.45800020",
+      "Time": [
+       {
+        "StartTime": "2026-11-29 06:00:00",
+        "EndTime": "2026-11-30 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 14,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "StartTime": "2026-11-28 18:00:00",
+        "EndTime": "2026-11-29 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 14,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     },
+     {
+      "TownName": "土庫鎮",
+      "Geocode": "10009050",
+      "Latitude": "23.67959976",
+      "Longitude": "120.38400270",
+      "Time": [
+       {
+        "StartTime": "2026-11-30 06:00:00",
+        "EndTime": "2026-12-01 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 17,
+         "ColdInjuryWarning": ""
+        }
+       },
+       {
+        "StartTime": "2026-11-29 06:00:00",
+        "EndTime": "2026-11-30 06:00:00",
+        "WeatherElements": {
+         "ColdInjuryIndex": 14,
+         "ColdInjuryWarning": ""
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

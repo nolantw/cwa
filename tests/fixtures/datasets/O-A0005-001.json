@@ -1,0 +1,32 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "O-A0005-001",
+  "fields": [
+   {
+    "id": "elementName",
+    "type": "String"
+   },
+   {
+    "id": "Date",
+    "type": "Date"
+   }
+  ]
+ },
+ "records": {
+  "weatherElement": {
+   "elementName": "氣象站每日紫外線指數最大值",
+   "location": [
+    {
+     "StationID": "467420",
+     "UVIndex": "3"
+    },
+    {
+     "StationID": "467280",
+     "UVIndex": "5"
+    }
+   ],
+   "Date": "2026-11-27"
+  }
+ }
+}

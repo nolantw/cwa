@@ -1,8 +1,11 @@
 """Retrieve and inspect township forecasts."""
 
-from typing import Literal, overload
+from collections.abc import Mapping, Sequence
+from typing import Any, Literal, cast, overload
 
 from ._batch import BatchResult
+from ._county_forecast import CountyForecast, CountyPeriod
+from ._domain_select import CountyInput
 from ._forecast_models import (
     DayForecast,
     Forecast,
@@ -18,9 +21,11 @@ from ._forecast_models import (
     WindForecast,
 )
 from ._forecast_plan import ErrorMode
-from .locations import BatchScope, Township, TownshipInput
+from .locations import BatchScope, County, Township, TownshipInput
 
 __all__ = [
+    "CountyForecast",
+    "CountyPeriod",
     "DayForecast",
     "Forecast",
     "ForecastAtTime",
@@ -33,6 +38,7 @@ __all__ = [
     "TemperatureRange",
     "WeatherCondition",
     "WindForecast",
+    "county",
     "get",
     "get_all",
 ]
@@ -102,3 +108,35 @@ def get_all(
         if errors == "collect":
             return client.forecast.get_all(days=days, errors=errors)
         return client.forecast.get_all(days=days, errors=errors)
+
+
+@overload
+def county(county: None = None) -> tuple[CountyForecast, ...]: ...
+@overload
+def county(  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    county: CountyInput,
+) -> CountyForecast: ...
+@overload
+def county(county: Sequence[CountyInput]) -> Mapping[County, CountyForecast]: ...
+def county(
+    county: CountyInput | Sequence[CountyInput] | None = None,
+) -> CountyForecast | Mapping[County, CountyForecast] | tuple[CountyForecast, ...]:
+    """Return the 36-hour county forecast in 12-hour periods.
+
+    Examples:
+        ```python
+        from cwa import forecast
+
+        result = forecast.county("臺北市")
+        ```
+    """
+    from ._client import CWA
+
+    with CWA() as client:
+        fetch: Any = client.forecast.county
+        return cast(
+            CountyForecast
+            | Mapping[County, CountyForecast]
+            | tuple[CountyForecast, ...],
+            fetch(county),
+        )

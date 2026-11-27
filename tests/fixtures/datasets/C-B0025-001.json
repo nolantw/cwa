@@ -1,0 +1,96 @@
+{
+ "success": "true",
+ "result": {
+  "resource_id": "C-B0025-001",
+  "fields": [
+   {
+    "id": "StationID",
+    "type": "String"
+   },
+   {
+    "id": "StationName",
+    "type": "String"
+   }
+  ]
+ },
+ "records": {
+  "location": [
+   {
+    "station": {
+     "StationID": "466881",
+     "StationName": "新北",
+     "StationNameEN": "New Taipei",
+     "StationAttribute": "署屬有人氣象站"
+    },
+    "stationObsTimes": {
+     "stationObsTime": [
+      {
+       "weatherElements": {
+        "Precipitation": "20.5"
+       },
+       "Date": "2026-01-01"
+      },
+      {
+       "weatherElements": {
+        "Precipitation": "23.0"
+       },
+       "Date": "2026-01-02"
+      }
+     ]
+    },
+    "stationObsStatistics": {
+     "Precipitation": {
+      "monthly": [
+       {
+        "YearMonth": "2026-01",
+        "Total": "94.5"
+       },
+       {
+        "YearMonth": "2026-02",
+        "Total": "58.0"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "station": {
+     "StationID": "466900",
+     "StationName": "淡水",
+     "StationNameEN": "Tamsui",
+     "StationAttribute": "署屬有人氣象站"
+    },
+    "stationObsTimes": {
+     "stationObsTime": [
+      {
+       "weatherElements": {
+        "Precipitation": "14.0"
+       },
+       "Date": "2026-01-01"
+      },
+      {
+       "weatherElements": {
+        "Precipitation": "13.5"
+       },
+       "Date": "2026-01-02"
+      }
+     ]
+    },
+    "stationObsStatistics": {
+     "Precipitation": {
+      "monthly": [
+       {
+        "YearMonth": "2026-01",
+        "Total": "84.0"
+       },
+       {
+        "YearMonth": "2026-02",
+        "Total": "47.5"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
+}
