@@ -8,7 +8,7 @@
 
 ### 變更
 
-- **不相容**：Polars 改為選用套件，`to_polars()` 需安裝 `cwa[polars]`。三種匯出改以 Narwhals 建立，`cwa[polars]`、`cwa[pandas]` 及 `cwa[arrow]` 可分別安裝。`to_arrow()` 及 `to_pandas()` 的字串及清單欄位改用 Arrow `string` 及 `list` 型別，原為 `large_string` 及 `large_list`，欄位值不變。
+- **不相容**：Polars 改為選用套件，`to_polars()` 需安裝 `cwa[polars]`。三種匯出改以 Narwhals 建立，`cwa[polars]`、`cwa[pandas]` 及 `cwa[arrow]` 可分別安裝，Narwhals 隨這些套件安裝。`to_arrow()` 及 `to_pandas()` 的字串及清單欄位改用 Arrow `string` 及 `list` 型別，原為 `large_string` 及 `large_list`，欄位值不變。
 - 距離改以 GeographicLib 計算，PyProj 改為選用的加速套件 `cwa[fast]`，安裝後自動使用。兩者結果差距在奈米以內。
 - **不相容**：Shapely 及其相依的 NumPy 改為選用套件 `cwa[geo]`。依座標查詢警特報、`Alert.contains()` 及 `Alert.geometry` 需安裝 `cwa[geo]`，未安裝時引發 `MissingDependencyError`；依縣市或鄉鎮篩選不受影響。新增 `Alert.polygons`，以 WGS84 座標保留發布的多邊形，取代 `Alert` 建構參數 `geometry`；`Alert.geometry` 改為由此產生的屬性。
 

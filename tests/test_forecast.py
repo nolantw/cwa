@@ -305,3 +305,11 @@ def test_wind_lower_bounds_are_not_exact(monkeypatch: pytest.MonkeyPatch) -> Non
     pytest.importorskip("polars")
     frame = forecasts.to_polars()
     assert frame["wind_max_speed_is_lower_bound"].to_list() == [True, False]
+
+
+def test_exports_need_narwhals(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("pyarrow")
+    single, _ = _single_and_empty(monkeypatch)
+    monkeypatch.setitem(sys.modules, "narwhals", None)
+    with pytest.raises(MissingDependencyError, match=r"cwa\[arrow\]"):
+        single.to_arrow()

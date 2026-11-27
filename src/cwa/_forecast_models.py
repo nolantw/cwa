@@ -386,13 +386,13 @@ class ForecastCollection(ResultMapping[Township, Forecast]):
 
 
 def _polars(forecasts: Iterable[Forecast]) -> pl.DataFrame:
-    require("polars", "polars")
+    require("polars", "polars", "narwhals")
     frame: pl.DataFrame = _frame(forecasts, "polars").to_native()
     return frame
 
 
 def _pandas(forecasts: Iterable[Forecast]) -> pd.DataFrame:
-    require("pandas", "pandas", "pyarrow")
+    require("pandas", "pandas", "pyarrow", "narwhals")
     import pandas as pd
 
     table: pa.Table = _frame(forecasts, "pyarrow").to_native()
@@ -400,7 +400,7 @@ def _pandas(forecasts: Iterable[Forecast]) -> pd.DataFrame:
 
 
 def _arrow(forecasts: Iterable[Forecast]) -> pa.Table:
-    require("arrow", "pyarrow")
+    require("arrow", "pyarrow", "narwhals")
     table: pa.Table = _frame(forecasts, "pyarrow").to_native()
     return table
 

@@ -18,11 +18,11 @@ def test_typed_distribution() -> None:
 def test_installed_extras_match_the_tested_configuration() -> None:
     expected = set(filter(None, os.environ["CWA_TEST_EXTRAS"].split(",")))
     modules = {
-        "arrow": {"pyarrow"},
+        "arrow": {"narwhals", "pyarrow"},
         "fast": {"pyproj"},
         "geo": {"shapely"},
-        "pandas": {"pandas", "pyarrow"},
-        "polars": {"polars"},
+        "pandas": {"narwhals", "pandas", "pyarrow"},
+        "polars": {"narwhals", "polars"},
     }
     required: set[str] = set()
     for extra in expected:
