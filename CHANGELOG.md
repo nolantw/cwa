@@ -6,6 +6,8 @@
 
 ## [未發布]
 
+## [0.3.0] - 2026-11-27
+
 ### 新增
 
 - 涵蓋氣象署 API 文件列出的全部 82 個資料集。新增 `cwa.tsunamis`、`cwa.marine`（潮汐、海況）、`cwa.astronomy`（日月出沒）、`cwa.health`（熱傷害、冷傷害、溫差提醒）及 `cwa.climate`（每日氣候、雨量紀錄、氣候平均值、測站沿革、臭氧），同步與非同步用戶端皆可使用。
@@ -53,7 +55,8 @@
 - 以資料集編號讀取 JSON 或原始回應，以及預報資料集的型別化描述物件。
 - 用戶端內的記憶體快取，以 gzip 壓縮傳輸回應。
 
-[未發布]: https://github.com/nolantw/cwa/compare/v0.2.0...main
+[未發布]: https://github.com/nolantw/cwa/compare/v0.3.0...main
+[0.3.0]: https://github.com/nolantw/cwa/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nolantw/cwa/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/nolantw/cwa/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/nolantw/cwa/releases/tag/v0.1.0
