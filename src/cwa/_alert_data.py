@@ -4,6 +4,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import Enum
+from types import MappingProxyType
 from typing import TYPE_CHECKING, overload
 
 from ._batch import ResultMapping
@@ -55,6 +56,18 @@ class AlertType(Enum):
     TYPHOON = "typhoon"
     THUNDERSTORM = "thunderstorm"
     OTHER = "other"
+
+
+# CAP products that list each hazard by township, with polygons.
+HAZARD_PRODUCTS: Mapping[str, AlertType] = MappingProxyType(
+    {
+        "W-C0033-003": AlertType.RAIN,
+        "W-C0033-004": AlertType.COLD,
+        "W-C0033-005": AlertType.HEAT,
+        "W-C0033-006": AlertType.WIND,
+        "W-C0033-010": AlertType.FOG,
+    }
+)
 
 
 def _category(label: str) -> AlertType:
@@ -369,13 +382,19 @@ def _ring(value: str) -> tuple[Coordinates, ...] | None:
 
 
 def _cap(
-    root: Element, as_of: datetime, fetched: datetime
+    root: Element,
+    as_of: datetime,
+    fetched: datetime,
+    dataset: str = TYPHOON_CAP,
+    alert_type: AlertType = AlertType.TYPHOON,
+    *,
+    upcoming: bool = False,
 ) -> tuple[Source, tuple[Alert, ...]]:
     datastore = root.tag == "dataset"
     identifier, status = optional(root, "identifier"), optional(root, "status")
     sent = _timestamp(root, "sent")
     message = optional(root, "msgType")
-    source = Source(TYPHOON_CAP, fetched, sent, partial=status not in (None, "Actual"))
+    source = Source(dataset, fetched, sent, partial=status not in (None, "Actual"))
     if source.partial or (message is not None and message not in ("Alert", "Update")):
         return source, ()
     result: list[Alert] = []
@@ -387,9 +406,12 @@ def _cap(
             continue
         effective = _timestamp(info, "onset") or _timestamp(info, "effective") or sent
         if effective is None:
-            raise ValueError("Missing typhoon warning start.")
+            raise ValueError("Missing warning start.")
         expires = source_time(required(info, "expires"))
-        if not _active(effective, expires, as_of):
+        # Hazard products also list issued warnings that start later.
+        if not _active(effective, expires, as_of) and not (
+            upcoming and as_of < expires
+        ):
             continue
         areas = info.findall("area")
         polygons: list[tuple[Coordinates, ...]] = []
@@ -413,7 +435,7 @@ def _cap(
         result.append(
             Alert(
                 identifier,
-                AlertType.TYPHOON,
+                alert_type,
                 phenomena,
                 optional(info, "headline") or phenomena,
                 text,
@@ -429,6 +451,33 @@ def _cap(
             )
         )
     return source, tuple(result)
+
+
+def hazard_warnings(
+    bodies: Mapping[str, Retrieved[bytes]], as_of: datetime
+) -> AlertSet:
+    sources: list[Source] = []
+    records: list[Alert] = []
+    for dataset, alert_type in HAZARD_PRODUCTS.items():
+        try:
+            body = bodies[dataset]
+            # Some responses put the dataset root in the CAP namespace.
+            roots = ("dataset", f"{{{CAP_NAMESPACE}}}dataset")
+            root = parse_xml(body.value, dataset, roots)
+            source, items = _cap(
+                root, as_of, body.retrieved_at, dataset, alert_type, upcoming=True
+            )
+        except ValueError as error:
+            raise DataValidationError(
+                f"{dataset}: warning structure is invalid."
+            ) from error
+        sources.append(source)
+        records.extend(items)
+    return AlertSet(
+        tuple(sorted(records, key=lambda item: (item.effective_at, item.phenomena))),
+        as_of,
+        tuple(sources),
+    )
 
 
 def active_warnings(

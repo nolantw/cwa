@@ -22,6 +22,7 @@ __all__ = [
     "AlertType",
     "Match",
     "active",
+    "hazards",
 ]
 
 
@@ -65,3 +66,38 @@ def active(
         ):
             return client.alerts.active(location, alert_type=alert_type)
         return client.alerts.active(location, alert_type=alert_type)
+
+
+@overload
+def hazards(  # type: ignore[overload-overlap]
+    location: AlertInput | None = None, *, alert_type: AlertType | None = None
+) -> AlertSet: ...
+@overload
+def hazards(
+    location: Sequence[AlertInput], *, alert_type: AlertType | None = None
+) -> AlertCollection: ...
+def hazards(
+    location: AlertInput | Sequence[AlertInput] | None = None,
+    *,
+    alert_type: AlertType | None = None,
+) -> AlertSet | AlertCollection:
+    """Get township-level rain, cold, heat, wind and fog warnings.
+
+    These come from CWA's CAP hazard products (W-C0033-003 to W-C0033-010),
+    which list affected townships and polygons.
+
+    Examples:
+        ```python
+        from cwa import alerts
+
+        result = alerts.hazards("臺東縣鹿野鄉")
+        ```
+    """
+    from ._client import CWA
+
+    with CWA() as client:
+        if location is None or isinstance(
+            location, (str, County, Township, Coordinates)
+        ):
+            return client.alerts.hazards(location, alert_type=alert_type)
+        return client.alerts.hazards(location, alert_type=alert_type)
