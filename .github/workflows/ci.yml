@@ -61,6 +61,8 @@ jobs:
               uv run --no-project --python 3.13 --with "$artifact" -- python -c "from importlib.resources import files; assert files('cwa').joinpath('py.typed').is_file()"
             )
           done
+      - name: Keep the base install of the Linux wheel under 25 MiB
+        run: uv run --locked python scripts/check_install_size.py base --platform x86_64-manylinux_2_28 --max-base-mib 25
 
   test:
     strategy:

@@ -46,6 +46,7 @@ uv run --locked mypy src/cwa
 uv run --locked pyrefly check
 uv run --locked ty check
 uv run --locked python scripts/check_consumer_types.py
+uv run --locked python scripts/check_install_size.py base --platform x86_64-manylinux_2_28 --max-base-mib 25
 uv run --locked pytest
 uv build
 ```
