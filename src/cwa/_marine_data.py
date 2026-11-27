@@ -1,9 +1,11 @@
 """Tide forecasts (F-A0021-001) and sea observations (O-B0075-001, O-B0075-002)."""
 
+from typing import Annotated
+
 from pydantic import AliasPath, Field
 
 from ._datasets import Dataset
-from ._records import Day, Number, Record, Text, Time, TownshipCode
+from ._records import Day, Number, Record, Text, Time, TownshipCode, ordered
 
 
 class Tide(Record):
@@ -28,7 +30,9 @@ class TideDay(Record):
     date: Day = Field(validation_alias="Date")
     lunar_date: Text = Field(None, validation_alias="LunarDate")
     tide_range: Text = Field(None, validation_alias="TideRange")
-    tides: tuple[Tide, ...] = Field((), validation_alias="Time")
+    tides: Annotated[tuple[Tide, ...], ordered("time")] = Field(
+        (), validation_alias="Time"
+    )
 
 
 class TideForecast(Record):
@@ -44,7 +48,7 @@ class TideForecast(Record):
     )
     latitude: Number = Field(None, validation_alias=AliasPath("Location", "Latitude"))
     longitude: Number = Field(None, validation_alias=AliasPath("Location", "Longitude"))
-    days: tuple[TideDay, ...] = Field(
+    days: Annotated[tuple[TideDay, ...], ordered("date")] = Field(
         (), validation_alias=AliasPath("Location", "TimePeriods", "Daily")
     )
 
@@ -132,7 +136,7 @@ class SeaStation(Record):
     """A buoy or tide station and its observations in time order."""
 
     id: str = Field(validation_alias=AliasPath("Station", "StationID"))
-    observations: tuple[SeaObservation, ...] = Field(
+    observations: Annotated[tuple[SeaObservation, ...], ordered("time")] = Field(
         (), validation_alias=AliasPath("StationObsTimes", "StationObsTime")
     )
 

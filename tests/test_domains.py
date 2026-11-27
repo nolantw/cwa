@@ -428,3 +428,13 @@ def test_selection_inputs_are_checked() -> None:
             call(cwa.climate.daily, {"466881"})
         with pytest.raises(TypeError, match="ordered sequence"):
             call(cwa.astronomy.sun, {"臺北市"})
+
+
+def test_time_series_are_sorted() -> None:
+    from types import SimpleNamespace
+
+    from cwa._records import ordered
+
+    items = (SimpleNamespace(at=2), SimpleNamespace(at=None), SimpleNamespace(at=1))
+    result = cast(tuple[SimpleNamespace, ...], call(ordered("at").func, items))
+    assert [item.at for item in result] == [1, 2, None]

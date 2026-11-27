@@ -1,11 +1,11 @@
 """County 36-hour forecasts from F-C0032-001."""
 
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
 from pydantic import Field, model_validator
 
 from ._datasets import Dataset
-from ._records import CountyName, Number, Record, Text, Time
+from ._records import CountyName, Number, Record, Text, Time, ordered
 
 # F-C0032-001 element names and the period fields they fill.
 _ELEMENTS = {
@@ -34,7 +34,7 @@ class CountyForecast(Record):
     """The 36-hour forecast for one county, in three 12-hour periods."""
 
     county: CountyName = Field(validation_alias="locationName")
-    periods: tuple[CountyPeriod, ...]
+    periods: Annotated[tuple[CountyPeriod, ...], ordered("start")]
 
     @model_validator(mode="before")
     @classmethod

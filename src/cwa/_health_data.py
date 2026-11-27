@@ -1,9 +1,19 @@
 """Health weather forecasts: F-A0085-002 to F-A0085-005 and M-A0085-001."""
 
+from typing import Annotated
+
 from pydantic import AliasChoices, AliasPath, Field
 
 from ._datasets import Dataset
-from ._records import CountyName, Number, OptionalTime, Record, Text, TownshipCode
+from ._records import (
+    CountyName,
+    Number,
+    OptionalTime,
+    Record,
+    Text,
+    TownshipCode,
+    ordered,
+)
 
 
 def _element(*names: str) -> AliasChoices:
@@ -46,7 +56,9 @@ class HealthForecast(Record):
     geocode: str = Field(validation_alias="Geocode")
     latitude: Number = Field(None, validation_alias="Latitude")
     longitude: Number = Field(None, validation_alias="Longitude")
-    periods: tuple[HealthPeriod, ...] = Field((), validation_alias="Time")
+    periods: Annotated[tuple[HealthPeriod, ...], ordered("start")] = Field(
+        (), validation_alias="Time"
+    )
 
 
 class HealthCounty(Record):

@@ -1,11 +1,21 @@
 """Climate statistics: C-B0024-001, C-B0025-001, C-B0027-001, C-B0074 and O-A0006-002."""
 
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
 from pydantic import AliasPath, Field, model_validator
 
 from ._datasets import Dataset
-from ._records import CountyName, Day, Number, OptionalDay, Rainfall, Record, Text, Time
+from ._records import (
+    CountyName,
+    Day,
+    Number,
+    OptionalDay,
+    Rainfall,
+    Record,
+    Text,
+    Time,
+    ordered,
+)
 
 _STATION = "station"
 
@@ -65,10 +75,10 @@ class DailyClimate(Record):
     """A station's hourly records and daily temperature statistics."""
 
     station: ClimateStation = Field(validation_alias=_STATION)
-    hours: tuple[HourlyClimate, ...] = Field(
+    hours: Annotated[tuple[HourlyClimate, ...], ordered("time")] = Field(
         (), validation_alias=AliasPath("stationObsTimes", "stationObsTime")
     )
-    temperatures: tuple[DailyTemperature, ...] = Field(
+    temperatures: Annotated[tuple[DailyTemperature, ...], ordered("date")] = Field(
         (),
         validation_alias=AliasPath("stationObsStatistics", "AirTemperature", "daily"),
     )
@@ -107,10 +117,10 @@ class RainfallRecord(Record):
     """A station's daily and monthly precipitation."""
 
     station: ClimateStation = Field(validation_alias=_STATION)
-    days: tuple[DailyRainfall, ...] = Field(
+    days: Annotated[tuple[DailyRainfall, ...], ordered("date")] = Field(
         (), validation_alias=AliasPath("stationObsTimes", "stationObsTime")
     )
-    months: tuple[MonthlyRainfall, ...] = Field(
+    months: Annotated[tuple[MonthlyRainfall, ...], ordered("year_month")] = Field(
         (),
         validation_alias=AliasPath("stationObsStatistics", "Precipitation", "monthly"),
     )

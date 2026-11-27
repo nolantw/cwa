@@ -3,10 +3,11 @@
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from datetime import date, datetime
 from math import isfinite
+from operator import attrgetter
 from types import MappingProxyType
 from typing import Annotated, Any, cast
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict
 
 from ._batch import require_sequence
 from ._geo import county_by_code, township_by_code
@@ -123,3 +124,13 @@ def pick[V, K: Hashable](
     batch = cast(Sequence[object], wanted)
     require_sequence(batch)
     return MappingProxyType(dict(find(value) for value in batch))
+
+
+def ordered(attribute: str) -> AfterValidator:
+    """Sort a validated tuple by an attribute; CWA lists arrive unordered."""
+    key = attrgetter(attribute)
+
+    def sort(items: tuple[Any, ...]) -> tuple[Any, ...]:
+        return tuple(sorted(items, key=lambda item: (key(item) is None, key(item))))
+
+    return AfterValidator(sort)

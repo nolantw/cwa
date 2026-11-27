@@ -7,7 +7,7 @@ from typing import Annotated, Any, cast
 from pydantic import AliasPath, BeforeValidator, Field, model_validator
 
 from ._datasets import Dataset
-from ._records import CountyName, Day, Number, Record
+from ._records import CountyName, Day, Number, Record, ordered
 from ._time import TAIPEI
 
 _ALTITUDE = re.compile(r"([0-9]+(?:\.[0-9]+)?)([NS])")
@@ -126,14 +126,18 @@ class SunLocation(Record):
     """Sun times for one county."""
 
     county: CountyName = Field(validation_alias="CountyName")
-    days: tuple[SunDay, ...] = Field(validation_alias="time")
+    days: Annotated[tuple[SunDay, ...], ordered("date")] = Field(
+        validation_alias="time"
+    )
 
 
 class MoonLocation(Record):
     """Moon times for one county."""
 
     county: CountyName = Field(validation_alias="CountyName")
-    days: tuple[MoonDay, ...] = Field(validation_alias="time")
+    days: Annotated[tuple[MoonDay, ...], ordered("date")] = Field(
+        validation_alias="time"
+    )
 
 
 class _SunRecords(Record):
