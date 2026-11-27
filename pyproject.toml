@@ -5,13 +5,73 @@ build-backend = "uv_build"
 [project]
 name = "cwa"
 version = "0.1.0"
-description = "Python SDK for Taiwan's Central Weather Administration Open Data API."
+description = "Unofficial Python SDK for Taiwan's Central Weather Administration Open Data API, providing weather forecasts, station observations, weather alerts, earthquakes, typhoons, and geospatial queries."
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Nolan", email = "300344883+nolantw@users.noreply.github.com" }]
-classifiers = ["Typing :: Typed"]
+keywords = [
+    "cwa",
+    "taiwan",
+    "central-weather-administration",
+    "open-data",
+    "weather",
+    "weather-api",
+    "weather-forecast",
+    "weather-observation",
+    "weather-station",
+    "weather-alerts",
+    "meteorology",
+    "temperature",
+    "precipitation",
+    "rainfall",
+    "earthquake",
+    "seismology",
+    "seismic-intensity",
+    "typhoon",
+    "tropical-cyclone",
+    "disaster-prevention",
+    "geospatial",
+    "gis",
+    "data-analysis",
+    "polars",
+    "pandas",
+    "apache-arrow",
+    "中央氣象署",
+    "臺灣",
+    "氣象",
+    "天氣預報",
+    "氣象觀測",
+    "地震",
+    "颱風",
+    "災害防救",
+    "開放資料",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Chinese (Traditional)",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "anyio>=4.16.0",
     "anysqlite>=0.0.5",
@@ -28,9 +88,14 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://nolantw.github.io/cwa/"
 Documentation = "https://nolantw.github.io/cwa/"
 Repository = "https://github.com/nolantw/cwa"
 Issues = "https://github.com/nolantw/cwa/issues"
+Changelog = "https://github.com/nolantw/cwa/blob/main/CHANGELOG.md"
+"Release Notes" = "https://github.com/nolantw/cwa/releases"
+"Contributing" = "https://github.com/nolantw/cwa/blob/main/CONTRIBUTING.md"
+"CWA Open Data" = "https://opendata.cwa.gov.tw/"
 
 [project.optional-dependencies]
 pandas = [
