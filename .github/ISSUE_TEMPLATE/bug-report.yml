@@ -1,0 +1,36 @@
+name: 問題回報
+description: 回報 cwa 的錯誤或非預期行為
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 請勿貼上 API 授權碼或其他私密資料。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 問題描述
+      description: 實際結果與預期結果。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 重現方式
+      description: 可重現問題的最短程式碼，以及完整的錯誤訊息。
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 環境
+      description: cwa 版本、Python 版本及作業系統。
+      placeholder: cwa 0.1.0、Python 3.13、macOS 15
+    validations:
+      required: true
+  - type: input
+    id: dataset
+    attributes:
+      label: 資料集及查詢時間
+      description: 如問題與特定資料集有關，請填寫資料集編號及查詢時間。
+      placeholder: F-D0047-061、2026-11-28 09:00

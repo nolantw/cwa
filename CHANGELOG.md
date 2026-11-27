@@ -1,0 +1,22 @@
+# 變更紀錄
+
+**繁體中文** | [English](CHANGELOG.en.md)
+
+本專案的重要變更記錄於此。格式依循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號依循[語意化版本](https://semver.org/lang/zh-TW/)。
+
+## [未發布]
+
+### 新增
+
+- 同步用戶端 `CWA` 與非同步用戶端 `AsyncCWA`，以及不需建立用戶端的模組函式。
+- 以名稱、`County`、`Township` 或座標指定地點。
+- 一至七日鄉鎮天氣預報，可匯出為 Polars、Pandas 或 Arrow 表格。
+- 鄰近測站觀測值、測站清單及鄰近測站查詢。
+- 依縣市、鄉鎮或座標篩選生效中的天氣警特報。
+- 有感地震報告、各地震度及熱帶氣旋動態。
+- 結合預報、觀測及警特報的綜合天氣查詢。
+- 多個地點的批次查詢，可選擇保留部分失敗的結果。
+- 以資料集編號讀取 JSON 或原始回應，以及預報資料集的型別化描述物件。
+- 用戶端內的記憶體快取，以 gzip 壓縮傳輸回應。
+
+[未發布]: https://github.com/nolantw/cwa/commits/main

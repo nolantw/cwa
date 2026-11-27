@@ -1,0 +1,16 @@
+name: 功能建議
+description: 建議新功能或改進現有功能
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用情境
+      description: 想完成的工作，以及目前遇到的限制。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建議做法
+      description: 希望的 API 或行為。如涉及特定資料集，請填寫資料集編號。

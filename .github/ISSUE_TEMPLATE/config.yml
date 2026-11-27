@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 文件
+    url: https://nolantw.github.io/cwa/
+    about: 使用說明及 API 參考。
+  - name: Documentation (English)
+    url: https://nolantw.github.io/cwa/en/
+    about: Guides and API reference.
