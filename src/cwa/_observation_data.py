@@ -186,10 +186,14 @@ class ObservationDataset(_Record):
 HOURLY_OBSERVATIONS = Dataset("O-A0001-001", ObservationDataset.model_validate)
 
 
+_MISSING = ("", "X", "-99", "-99.0", "-990", "-990.0", "-998", "-998.0")
+
+
 def _number(
     value: _Reading, lower: float | None = None, upper: float | None = None
 ) -> float | None:
-    if value is None or value in ("", "X", "-99", "-99.0", -99):
+    # -990 and -998 mark instrument faults, seen in staffed station rainfall.
+    if value is None or value in _MISSING or value in (-99, -990, -998):
         return None
     numeric = float(value)
     if (
@@ -262,9 +266,12 @@ class Snapshot:
 
     @classmethod
     def from_dataset(
-        cls, dataset: ObservationDataset, retrieved_at: datetime
+        cls,
+        dataset: ObservationDataset,
+        retrieved_at: datetime,
+        dataset_id: str = HOURLY_OBSERVATIONS.id,
     ) -> Snapshot:
-        source = Source(HOURLY_OBSERVATIONS.id, retrieved_at)
+        source = Source(dataset_id, retrieved_at)
         stations: dict[str, Station] = {}
         observations: dict[str, Observation | None] = {}
         for record in dataset.records.stations:
