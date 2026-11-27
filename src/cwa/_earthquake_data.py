@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import IntEnum
 from types import MappingProxyType
-from typing import Annotated, overload
+from typing import Annotated, Literal, overload
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
@@ -214,17 +214,44 @@ class EarthquakeDataset(_Record):
     records: _Records
 
 
+type Language = Literal["zh-TW", "en"]
+
 REPORTS = (
     Dataset("E-A0015-001", EarthquakeDataset.model_validate),
     Dataset("E-A0016-001", EarthquakeDataset.model_validate),
 )
+ENGLISH_REPORTS = (
+    Dataset("E-A0015-002", EarthquakeDataset.model_validate),
+    Dataset("E-A0016-002", EarthquakeDataset.model_validate),
+)
+
+
+def report_products(language: Language) -> tuple[Dataset[EarthquakeDataset], ...]:
+    if language == "zh-TW":
+        return REPORTS
+    if language == "en":
+        return ENGLISH_REPORTS
+    raise ValueError('language must be "zh-TW" or "en".')
+
+
+def _english_county(name: str) -> County:
+    # English reports name counties such as "Chiayi City" or "Hualien County".
+    key = name.strip().upper().replace(" ", "_")
+    for candidate in (key, key.removesuffix("_COUNTY").removesuffix("_CITY")):
+        if candidate in County.__members__:
+            return County[candidate]
+    raise UnknownLocationError(f"Unknown county {name!r}.")
 
 
 def _location(area: _ShakingArea) -> tuple[County | None, Township | None]:
     if not area.county:
         return None, None
     try:
-        county = County.parse(area.county)
+        county = (
+            County.parse(area.county)
+            if not area.county.isascii()
+            else _english_county(area.county)
+        )
     except UnknownLocationError:
         return None, None
     if area.township:
@@ -306,9 +333,10 @@ def _report(
 def recent_reports(
     datasets: Mapping[Dataset[EarthquakeDataset], Retrieved[EarthquakeDataset]],
     limit: int,
+    products: tuple[Dataset[EarthquakeDataset], ...] = REPORTS,
 ) -> tuple[Earthquake, ...]:
     reports: dict[tuple[str | None, datetime | None], Earthquake] = {}
-    for product in REPORTS:
+    for product in products:
         retrieved = datasets[product]
         response = retrieved.value.records
         for raw in response.reports:
