@@ -286,7 +286,8 @@ def _regional(
         source,
         partial=len(coverage) < len(County)
         or status not in (None, "Actual")
-        or sent is None,
+        # The live datastore response never carries a send time.
+        or (sent is None and not datastore),
     )
     return source, tuple(replace(item, source=source) for item in warnings)
 

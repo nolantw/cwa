@@ -227,7 +227,7 @@ def test_datastore_warning_responses(monkeypatch: pytest.MonkeyPatch) -> None:
         warnings = client.alerts.active(County.TAIPEI)
 
     rain, typhoon = warnings
-    assert not warnings.complete
+    assert warnings.complete
     assert rain.text == "沿海可能有短延時強降雨。"
     assert rain.issued_at == ALERT_AS_OF.replace(hour=3)
     assert typhoon.identifier is None
