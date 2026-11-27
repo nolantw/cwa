@@ -6,12 +6,21 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- Cover all 82 datasets in the CWA API documentation. New `cwa.tsunamis`, `cwa.marine` (tides, sea conditions), `cwa.astronomy` (sun and moon times), `cwa.health` (heat injury, cold injury, temperature difference) and `cwa.climate` (daily climate, rainfall records, normals, station history, ozone), on both sync and async clients.
+- `forecast.county()` for 36-hour county forecasts; `observations.rainfall()`, `uv()` and `staffed()`.
+- `alerts.hazards()` reads township-level rain, cold, heat, wind and fog warnings.
+- `earthquakes.latest()` and `recent()` accept `language="en"` for English reports.
+- `cwa.datasets` has a typed descriptor for every dataset, plus `WARNING_IDS`.
+
 ### Changed
 
 - `Forecast.at()` and `Forecast.between()` accept naive datetimes and treat them as Taiwan time (Asia/Taipei) instead of raising `ValueError`. Timezone-aware datetimes work as before.
 
 ### Fixed
 
+- Instrument fault codes such as `-990` and `-998` in observations are treated as missing instead of as values.
 - Daily forecast `temperature.min`, `temperature.max` and `condition` were always `None`. The CWA publishes lows, highs and the weather condition for 12-hour periods, 06:00–18:00 and 18:00–06:00, but the SDK accepted only periods covering exactly midnight to midnight. `min` and `max` now combine every period covering the date, and `condition` uses the daytime period. Forecast queries therefore always read both the three-day and one-week forecast for each county, so `days` of 3 or less now makes two requests instead of one.
 - `complete` on active warnings was always `False`. The county warning dataset, `W-C0033-001`, never carries an issue time, and that no longer marks it incomplete.
 

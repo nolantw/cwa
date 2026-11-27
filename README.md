@@ -61,6 +61,11 @@ for alert in w.alerts:
 | [警特報](https://nolantw.github.io/cwa/guides/alerts) | 依縣市、鄉鎮或座標篩選生效中的警特報 |
 | [地震](https://nolantw.github.io/cwa/guides/earthquakes) | 有感地震報告、各地震度、震央距離 |
 | [颱風](https://nolantw.github.io/cwa/guides/typhoons) | 颱風位置及預測路徑 |
+| [海嘯](https://nolantw.github.io/cwa/guides/tsunamis) | 海嘯報告、警報與解除通報 |
+| [海象](https://nolantw.github.io/cwa/guides/marine) | 一個月潮汐預報、浮標與潮位站觀測 |
+| [天文](https://nolantw.github.io/cwa/guides/astronomy) | 日出日沒、月出月沒 |
+| [健康氣象](https://nolantw.github.io/cwa/guides/health) | 熱傷害、冷傷害與溫差提醒指數 |
+| [氣候](https://nolantw.github.io/cwa/guides/climate) | 每日氣候、雨量紀錄、氣候平均值、測站沿革、臭氧 |
 | [批次查詢與匯出](https://nolantw.github.io/cwa/advanced/batch) | 一次查詢多個地點，匯出為 Polars、Pandas 或 Arrow 表格 |
 | [用戶端與快取](https://nolantw.github.io/cwa/advanced/clients) | 重複使用連線、非同步查詢、記憶體快取 |
 | [原始資料集](https://nolantw.github.io/cwa/advanced/datasets) | 以資料集編號讀取 SDK 尚未包裝的資料 |

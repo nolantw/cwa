@@ -108,3 +108,15 @@ Periods include their start and exclude their end: a 00:00–03:00 period applie
 ## Many townships
 
 Pass a county or a list to get results keyed by township, which you can also export as a table. See [Batch queries and export](/en/advanced/batch).
+
+## County 36-hour forecast
+
+`cwa.forecast.county()` returns a county's forecast for the next 36 hours in three 12-hour periods:
+
+```python
+county = cwa.forecast.county("臺北市")
+for period in county.periods:
+    print(period.start, period.condition, period.precipitation_probability, period.min_temperature, period.max_temperature, period.comfort)
+```
+
+A sequence of counties returns a mapping keyed by `County`; without an argument, every county is returned.

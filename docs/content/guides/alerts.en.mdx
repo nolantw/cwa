@@ -72,3 +72,14 @@ if not alerts.complete:
 ```
 
 In that case, finding no warnings does not mean there are none. Check that `complete` is `True` before showing "no active warnings"; if it is `False`, query again later or tell users the data may be incomplete.
+
+## Township-level warnings
+
+`cwa.alerts.hazards()` reads the township-level rain, cold, heat, wind and fog warnings, including issued warnings that take effect later. The location argument works as in `active()`, and `alert_type` keeps one kind:
+
+```python
+from cwa import AlertType
+
+for alert in cwa.alerts.hazards("臺北市信義區", alert_type=AlertType.RAIN):
+    print(alert.title, alert.effective_at, alert.expires_at)
+```

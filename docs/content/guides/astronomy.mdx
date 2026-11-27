@@ -1,0 +1,22 @@
+---
+title: 天文
+description: 各縣市的日出、日沒、月出與月沒時刻。
+---
+
+`cwa.astronomy.sun()` 與 `moon()` 回傳縣市某日的天文時刻。`date` 預設為臺灣今日。
+
+```python
+from datetime import date
+
+import cwa
+
+sun = cwa.astronomy.sun("臺北市", date=date(2026, 12, 1))
+print(sun.civil_dawn, sun.rise, sun.transit, sun.set, sun.civil_dusk)
+
+moon = cwa.astronomy.moon("花蓮縣")
+print(moon.rise, moon.set)
+```
+
+時刻為臺灣時間的 `datetime`；當日沒有發生的事件（例如月亮當天沒有升起）為 `None`。`rise_azimuth`、`set_azimuth` 為方位角（度），`transit_altitude` 為 `(仰角, "N" 或 "S")`。
+
+傳入縣市序列時，回傳以 `County` 為鍵的對照表，一次請求即取得所有縣市。

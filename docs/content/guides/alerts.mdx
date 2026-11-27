@@ -72,3 +72,14 @@ if not alerts.complete:
 ```
 
 此時沒有查到警特報，不代表真的沒有。顯示「目前無警特報」之前請先確認 `complete` 為 `True`；若為 `False`，可稍後重新查詢，或提示使用者資料可能不完整。
+
+## 鄉鎮層級特報
+
+`cwa.alerts.hazards()` 讀取豪大雨、低溫、高溫、強風及濃霧特報的鄉鎮層級資料，包含已發布、稍後才開始生效的特報。地點參數與 `active()` 相同，`alert_type` 可只取一種特報：
+
+```python
+from cwa import AlertType
+
+for alert in cwa.alerts.hazards("臺北市信義區", alert_type=AlertType.RAIN):
+    print(alert.title, alert.effective_at, alert.expires_at)
+```

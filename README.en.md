@@ -61,6 +61,11 @@ for alert in w.alerts:
 | [Warnings](https://nolantw.github.io/cwa/en/guides/alerts) | Active warnings by county, township or coordinates |
 | [Earthquakes](https://nolantw.github.io/cwa/en/guides/earthquakes) | Felt earthquake reports, local intensities and epicentral distances |
 | [Typhoons](https://nolantw.github.io/cwa/en/guides/typhoons) | Typhoon positions and forecast tracks |
+| [Tsunamis](https://nolantw.github.io/cwa/en/guides/tsunamis) | Tsunami reports, warnings and cancellations |
+| [Marine](https://nolantw.github.io/cwa/en/guides/marine) | One-month tide forecasts, buoy and tide station observations |
+| [Astronomy](https://nolantw.github.io/cwa/en/guides/astronomy) | Sunrise, sunset, moonrise and moonset |
+| [Health weather](https://nolantw.github.io/cwa/en/guides/health) | Heat injury, cold injury and temperature difference indices |
+| [Climate](https://nolantw.github.io/cwa/en/guides/climate) | Daily climate, rainfall records, normals, station history, ozone |
 | [Batch queries and export](https://nolantw.github.io/cwa/en/advanced/batch) | Many locations in one call, exported to Polars, Pandas or Arrow |
 | [Clients and caching](https://nolantw.github.io/cwa/en/advanced/clients) | Connection reuse, async queries and in-memory caching |
 | [Raw datasets](https://nolantw.github.io/cwa/en/advanced/datasets) | Any dataset by ID, including ones the SDK does not wrap yet |

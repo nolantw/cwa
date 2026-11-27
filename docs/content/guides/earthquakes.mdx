@@ -64,3 +64,11 @@ if level is not None and level >= IntensityLevel.FIVE_WEAK:
 ```python
 print(quake.distance_to("臺北市信義區"))
 ```
+
+## 英文報告
+
+`latest()` 與 `recent()` 傳入 `language="en"` 時讀取英文報告，地名對應到相同的 `County`：
+
+```python
+report = cwa.earthquakes.latest(language="en")
+```

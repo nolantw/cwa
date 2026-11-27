@@ -6,12 +6,21 @@
 
 ## [未發布]
 
+### 新增
+
+- 涵蓋氣象署 API 文件列出的全部 82 個資料集。新增 `cwa.tsunamis`、`cwa.marine`（潮汐、海況）、`cwa.astronomy`（日月出沒）、`cwa.health`（熱傷害、冷傷害、溫差提醒）及 `cwa.climate`（每日氣候、雨量紀錄、氣候平均值、測站沿革、臭氧），同步與非同步用戶端皆可使用。
+- `forecast.county()` 縣市 36 小時預報；`observations.rainfall()`、`uv()` 及 `staffed()`。
+- `alerts.hazards()` 讀取鄉鎮層級豪大雨、低溫、高溫、強風及濃霧特報。
+- `earthquakes.latest()` 及 `recent()` 新增 `language="en"`，讀取英文報告。
+- `cwa.datasets` 為每個資料集提供有型別的描述物件，並新增 `WARNING_IDS`。
+
 ### 變更
 
 - `Forecast.at()` 及 `Forecast.between()` 接受不帶時區的時間，視為臺灣時間（Asia/Taipei），不再引發 `ValueError`。帶時區的時間照常使用。
 
 ### 修正
 
+- 觀測值 `-990`、`-998` 等儀器故障代碼視為缺測，不再當成數值。
 - 每日預報的 `temperature.min`、`temperature.max` 及 `condition` 一直為 `None`。氣象署以 06:00–18:00 及 18:00–翌日 06:00 兩個 12 小時時段發布最低溫、最高溫及天氣現象，SDK 原本只接受剛好涵蓋午夜到午夜的時段。現在 `min`、`max` 取涵蓋當天的所有時段，`condition` 取白天時段。預報查詢因此一律同時讀取各縣市的三日及一週預報，`days` 在 3 以下時請求數由一個變為兩個。
 - 生效中警特報的 `complete` 一直為 `False`。縣市警特報資料集 `W-C0033-001` 本來就不提供發布時間，不再因此判定為不完整。
 

@@ -108,3 +108,15 @@ print(tonight.temperature.min(), tonight.temperature.max())
 ## 多個鄉鎮
 
 傳入縣市或清單時，回傳以鄉鎮為鍵的結果，並可匯出為表格，見[批次查詢與匯出](/advanced/batch)。
+
+## 縣市 36 小時預報
+
+`cwa.forecast.county()` 回傳縣市未來 36 小時、分為三個 12 小時時段的預報：
+
+```python
+county = cwa.forecast.county("臺北市")
+for period in county.periods:
+    print(period.start, period.condition, period.precipitation_probability, period.min_temperature, period.max_temperature, period.comfort)
+```
+
+傳入縣市序列時回傳以 `County` 為鍵的對照表；不傳參數時回傳所有縣市。

@@ -98,3 +98,19 @@ for item in cwa.stations.nearest("臺北市信義區", limit=3):
 | `elevation_m` | 海拔高度（m） |
 
 測站清單取自氣象署的即時觀測資料集 `O-A0001-001`，只包含目前有在回報的測站。
+
+## 雨量、紫外線與有人站
+
+| 函式 | 內容 |
+| --- | --- |
+| `cwa.observations.rainfall()` | 雨量站最新累積雨量：本日、10 分鐘、1、3、6、12、24 小時、2 日及 3 日（mm） |
+| `cwa.observations.uv()` | 各測站今日最大紫外線指數 |
+| `cwa.observations.staffed()` | 署屬有人氣象站的最新觀測，欄位與 `Observation` 相同 |
+
+```python
+rain = cwa.observations.rainfall("C0A9C0")
+print(rain.observed_at, rain.past_hour, rain.past_24_hours)
+print(cwa.observations.uv("466920").uv_index)
+```
+
+三者都接受測站代碼或其序列；不傳參數時回傳所有測站。

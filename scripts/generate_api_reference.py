@@ -35,6 +35,11 @@ RESOURCES = (
     "earthquakes",
     "alerts",
     "typhoons",
+    "tsunamis",
+    "marine",
+    "astronomy",
+    "health",
+    "climate",
     "datasets",
 )
 

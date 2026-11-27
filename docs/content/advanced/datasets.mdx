@@ -3,7 +3,7 @@ title: 原始資料集
 description: 以資料集編號讀取氣象署開放資料，包含 SDK 尚未包裝的資料集。
 ---
 
-SDK 只為部分資料集提供專屬 API。需要其他資料，例如潮汐、紫外線指數或日出日沒時刻時，可以用資料集編號直接讀取，SDK 仍會處理授權碼、重試及快取。
+需要 SDK 未整理的欄位或查詢參數時，可以用資料集編號直接讀取，SDK 仍會處理授權碼、重試及快取。
 
 資料集編號及可用參數見[氣象署 API 文件](https://opendata.cwa.gov.tw/dist/opendata-swagger.html)。
 
@@ -49,6 +49,8 @@ print(forecast.records.locations[0].name)
 | `datasets.NATIONWIDE_TOWNSHIP_7_DAY` | 全臺鄉鎮一週預報 |
 
 一般情況使用[預報](/guides/forecast)即可；需要 SDK 未整理的預報項目時，再使用這些描述物件。
+
+氣象署 API 文件列出的每個 JSON 資料集，在 `cwa.datasets` 都有對應的描述物件或編號清單，例如 `TIDES`、`SUN`、`HEAT_INJURY`、`RAIN_GAUGES`、`REPORTS` 及 `WARNING_IDS`。完整清單見 [API 參考](/reference/datasets)。
 
 ## 一次讀取多個
 
