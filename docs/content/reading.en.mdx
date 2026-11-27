@@ -1,33 +1,53 @@
 ---
 title: Data notes
-description: Time, units and data sources.
+description: Rules for time, units, missing values and data sources.
 ---
+
+This page covers the rules shared by every result. Each guide describes its own fields.
 
 ## Time
 
-- All times include a time zone. Dates use Taiwan time, and `today` is the Taiwan date when the query runs.
-- Forecast periods include their start and exclude their end.
-- Passing a time without a time zone raises `ValueError`.
+| Rule | Meaning |
+| --- | --- |
+| Times carry a timezone | Every returned `datetime` is timezone-aware and compares correctly with times in other zones |
+| Dates are Taiwan dates | `today`, `tomorrow` and each forecast day use the Taiwan date at query time |
+| Forecast periods include the start and exclude the end | A 00:00–03:00 period applies at 00:00 but no longer at 03:00 |
+
+Queries take no time argument. The forecast's [`at()` and `between()`](/en/guides/forecast#at-a-given-time) do, and they treat a datetime without a timezone as Taiwan time, so you normally never set one.
 
 ## Units
 
 | Quantity | Unit |
 | --- | --- |
 | Temperature | °C |
-| Relative humidity, chance of rain | % |
+| Relative humidity, probability of precipitation | % |
 | Wind speed | m/s |
 | Pressure | hPa |
 | Rainfall | mm |
 | Distance, depth | km |
-| Coordinates | WGS84 degrees |
+| Coordinates | WGS84 latitude and longitude |
+
+## Missing values
+
+A value the CWA does not provide is always `None`; the SDK never fills it with 0 or anything else. For example, `humidity` is `None` when a station did not report it. Methods that compute a minimum, maximum or mean, such as `mean()` and `max()`, skip missing values.
 
 ## Data sources
 
-The `source` or `sources` of each result record the dataset ID, the retrieval time and the publication times given by CWA.
+Every result records the dataset it came from. Results from one source have `source`; results combining several, such as forecasts and warnings, have `sources`:
 
-| Data | Datasets |
+| Field | Meaning |
 | --- | --- |
-| Township forecasts | `F-D0047` three-day and weekly products for each county |
+| `dataset_id` | The dataset ID, such as `O-A0001-001` |
+| `retrieved_at` | When the SDK fetched the data |
+| `issued_at`, `updated_at`, `observed_at` | Issue, update or observation time given by the CWA, or `None` |
+| `stale` | `True` when the data is older than expected |
+| `partial` | `True` when the response was incomplete |
+
+Datasets used by each feature:
+
+| Feature | Datasets |
+| --- | --- |
+| Township forecasts | `F-D0047-001` to `F-D0047-091`, the three-day and one-week forecast for each county |
 | Station observations | `O-A0001-001` |
 | Felt earthquakes | `E-A0015-001`, `E-A0016-001` |
 | Warnings | `W-C0033-001`, `W-C0033-002`, `W-C0034-001` |

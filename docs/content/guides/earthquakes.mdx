@@ -3,26 +3,64 @@ title: 地震
 description: 有感地震報告、各地震度及震央距離。
 ---
 
+`cwa.earthquakes` 取得氣象署發布的有感地震報告，包含規模、震央、深度及各地震度。
+
 ```python
 import cwa
 
-for quake in cwa.earthquakes.recent(limit=5):
-    print(quake.occurred_at, quake.magnitude, quake.depth_km, quake.epicenter_description)
-    print(quake.maximum_intensity, quake.intensity_at("臺北市"))
-    print(quake.distance_to("臺北市信義區"))
+quake = cwa.earthquakes.latest()
 
-latest = cwa.earthquakes.latest()
+if quake:
+    print(quake.occurred_at, quake.epicenter_description)
+    print(f"規模 {quake.magnitude}，深度 {quake.depth_km} km，最大震度 {quake.maximum_intensity}")
 ```
 
-結果包含顯著有感及小區域有感地震，依發生時間由新到舊排列。
+| 方法 | 回傳 |
+| --- | --- |
+| `latest()` | 最新一筆地震報告；沒有報告時為 `None` |
+| `recent(limit=20)` | 最近的地震報告，依發生時間由新到舊排列，最多 `limit` 筆 |
+
+結果同時包含兩種報告：
+
+| 報告類型 | 說明 | `number` |
+| --- | --- | --- |
+| 顯著有感地震 | 規模較大或影響範圍較廣，有正式編號 | 報告編號 |
+| 小區域有感地震 | 規模較小、只有局部地區有感 | `None` |
+
+## 地震欄位
 
 | 欄位 | 說明 |
 | --- | --- |
-| `number` | 報告編號；小區域有感地震沒有編號，為 `None` |
-| `magnitude`、`magnitude_scale` | 規模及規模類型 |
+| `occurred_at` | 發生時間 |
+| `magnitude`、`magnitude_scale` | 規模，以及規模類型（例如 `芮氏規模`） |
 | `depth_km` | 震源深度（km） |
-| `epicenter` | 震央座標 |
-| `maximum_intensity` | 最大震度 |
-| `intensities` | 各地發布的震度 |
+| `epicenter` | 震央經緯度 |
+| `epicenter_description` | 震央位置描述，例如「花蓮縣政府東南方 20.0 公里」 |
+| `maximum_intensity` | 全臺最大震度 |
+| `intensities` | 報告中列出的各地震度 |
+| `report_url` | 氣象署的報告網頁，未提供時為 `None` |
 
-`intensity_at()` 只回傳報告中該行政區的震度，未列出時回傳 `None`，不會以縣市震度代替鄉鎮。震度為 `IntensityLevel`，可直接比較大小，例如 `level >= IntensityLevel.FIVE_WEAK`。`distance_to()` 回傳到震央的水平距離（km）。
+## 某地的震度
+
+```python
+level = quake.intensity_at("臺北市")
+```
+
+`intensity_at()` 接受縣市、鄉鎮或地名，只回傳報告中**明確列出**該地的震度。報告未列出時回傳 `None`，SDK 不會用所屬縣市的震度代替鄉鎮。
+
+震度為 `IntensityLevel`，可以直接比較大小，`str()` 取得氣象署的標示：
+
+```python
+from cwa import IntensityLevel
+
+if level is not None and level >= IntensityLevel.FIVE_WEAK:
+    print(f"{level} 級，需注意")  # 5弱 級，需注意
+```
+
+## 震央距離
+
+`distance_to()` 回傳地點到震央的水平距離（km），不含震源深度。地點可以是地名、鄉鎮或經緯度：
+
+```python
+print(quake.distance_to("臺北市信義區"))
+```

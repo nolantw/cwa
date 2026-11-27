@@ -1,7 +1,9 @@
 ---
 title: 觀測值及測站
-description: 鄰近測站的即時觀測值及測站查詢。
+description: 鄰近測站的即時觀測值，以及測站查詢。
 ---
+
+氣象署的測站每小時回報一次氣溫、濕度、風、雨量等觀測值。`cwa.observations` 找出離指定地點最近的測站並回傳它的觀測值，`cwa.stations` 用來查詢測站本身。
 
 ## 鄰近觀測值
 
@@ -11,34 +13,88 @@ import cwa
 reading = cwa.observations.nearest("臺北市信義區")
 
 if reading:
+    print(reading.station.name, reading.distance_km, reading.observed_at)
     obs = reading.observation
-    print(reading.station.name, reading.distance_km, obs.observed_at)
-    print(obs.temperature, obs.humidity, obs.pressure)
-    print(obs.wind.speed, obs.wind.direction.degrees, obs.precipitation.millimetres)
+    print(obs.temperature, obs.humidity, obs.wind.speed)
 ```
 
-預設僅採用 10 公里內、兩小時內的觀測值，可使用 `max_distance_km` 及 `max_age` 調整，傳入 `None` 取消限制。無符合條件的測站時回傳 `None`。
+`nearest()` 只採用符合以下條件的測站，找不到時回傳 `None`：
+
+| 條件 | 預設 | 參數 |
+| --- | --- | --- |
+| 測站與地點的距離 | 10 公里內 | `max_distance_km` |
+| 觀測時間 | 兩小時內 | `max_age`（`timedelta`） |
+
+山區或離島附近測站較少，可以放寬條件。傳入 `None` 表示不限制：
+
+```python
+from datetime import timedelta
+
+reading = cwa.observations.nearest(
+    "花蓮縣秀林鄉", max_distance_km=30, max_age=timedelta(hours=3)
+)
+```
+
+最近的測站可能位於相鄰的鄉鎮，`reading.station` 記錄實際回報的測站。
+
+## 觀測欄位
+
+`reading.observation` 包含以下欄位。測站沒有回報的項目為 `None`：
 
 | 欄位 | 說明 |
 | --- | --- |
 | `temperature` | 氣溫（°C） |
 | `humidity` | 相對濕度（%） |
-| `pressure` | 測站氣壓（hPa），不是海平面氣壓 |
-| `wind.speed`、`wind.direction` | 風速（m/s）及風向；`direction.kind` 區分角度、靜風、風向不定及未知 |
-| `precipitation.millimetres` | 臺灣時間午夜起的累積雨量（mm）；`precipitation.trace` 為 `True` 時表示微量降雨 |
-| `condition` | 天氣現象 |
+| `pressure` | 測站氣壓（hPa）。這是測站高度的氣壓，不是天氣圖上的海平面氣壓，高山測站會明顯偏低 |
+| `wind.speed` | 風速（m/s） |
+| `wind.direction` | 風向，見下方[風向](#風向) |
+| `precipitation.millimetres` | 臺灣時間午夜起的累積雨量（mm） |
+| `precipitation.trace` | 有降雨但量太少無法測量時為 `True`，此時 `millimetres` 為 `None` |
+| `condition` | 天氣現象的文字描述，例如 `晴` |
+| `observed_at` | 觀測時間 |
 
-測站未回報的項目為 `None`。
+### 風向
 
-## 測站
+風向不一定是角度。`wind.direction.kind` 說明是哪一種情況：
+
+| `kind` | 意義 | `degrees` |
+| --- | --- | --- |
+| `DirectionKind.DEGREES` | 一般風向 | 0 至 360，0 為北風，90 為東風 |
+| `DirectionKind.CALM` | 靜風 | `None` |
+| `DirectionKind.VARIABLE` | 風向不定 | `None` |
+| `DirectionKind.UNKNOWN` | 測站未回報 | `None` |
+
+## 指定測站
+
+已知測站代碼時，可直接取得該測站的最新觀測值：
+
+```python
+latest = cwa.observations.latest("466920")
+```
+
+測站暫時沒有觀測值時回傳 `None`；代碼不存在時引發 `NotFoundError`。
+
+## 查詢測站
+
+| 方法 | 用途 |
+| --- | --- |
+| `stations.nearest(地點, limit=3)` | 離地點最近的幾個測站及距離 |
+| `stations.get("466920")` | 依代碼取得測站 |
+| `stations.list(county=County.TAIPEI)` | 列出某縣市的測站；不指定縣市時列出全部 |
 
 ```python
 for item in cwa.stations.nearest("臺北市信義區", limit=3):
     print(item.station.id, item.station.name, item.distance_km)
-
-station = cwa.stations.get("466920")
-latest = cwa.observations.latest(station)
-taipei_stations = cwa.stations.list(county=cwa.County.TAIPEI)
 ```
 
-`observations.latest()` 可傳入測站或測站代碼；測站暫無觀測值時回傳 `None`，查無測站時引發 `NotFoundError`。
+測站的欄位：
+
+| 欄位 | 說明 |
+| --- | --- |
+| `id` | 測站代碼 |
+| `name` | 測站名稱 |
+| `coordinates` | 經緯度 |
+| `county`、`township` | 所在縣市及鄉鎮，無法判定時為 `None` |
+| `elevation_m` | 海拔高度（m） |
+
+測站清單取自氣象署的即時觀測資料集 `O-A0001-001`，只包含目前有在回報的測站。

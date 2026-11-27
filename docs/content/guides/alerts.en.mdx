@@ -1,29 +1,74 @@
 ---
 title: Warnings
-description: Active weather warnings by county, township or coordinates.
+description: Query active weather warnings and check whether they affect a place.
 ---
+
+`cwa.alerts.active()` returns the weather warnings in effect, such as heavy rain advisories, low temperature advisories and typhoon warnings. Get all of them, or only those affecting a place.
 
 ```python
 import cwa
 
-alerts = cwa.alerts.active("臺北市信義區")
-
-for alert in alerts:
-    print(alert.type, alert.title, alert.effective_at, alert.expires_at)
-    print(alert.affects("臺北市信義區"))
-
-everything = cwa.alerts.active()
-rain = cwa.alerts.active(cwa.County.TAIPEI, alert_type=cwa.AlertType.RAIN)
+for alert in cwa.alerts.active("臺北市信義區"):
+    print(alert.title, alert.effective_at, alert.expires_at)
 ```
 
-Without a location, all active warnings are returned. `alert.text` is the original text and `alert.areas` lists the published areas.
+## Filtering
 
-## Coverage
+| Write | To get |
+| --- | --- |
+| `active()` | Every active warning in Taiwan |
+| `active("臺北市信義區")` | Warnings affecting this township |
+| `active(County.TAIPEI)` | Warnings affecting this county |
+| `active(Coordinates(...))` | Warnings covering this point; needs `cwa[geo]` |
+| `active(..., alert_type=AlertType.RAIN)` | Only one kind of warning |
 
-`affects()` and `contains()` return `Match.YES`, `Match.NO` or `Match.UNKNOWN`. Some warnings list only counties; a township then matches as `Match.UNKNOWN`, and the warning is still included in the results.
+`AlertType` is one of `RAIN` (heavy rain), `FOG` (dense fog), `WIND` (strong wind on land), `COLD` (low temperature), `HEAT` (high temperature), `TYPHOON`, `THUNDERSTORM` or `OTHER`.
 
-Typhoon warnings also carry their published polygons: `alert.polygons` holds WGS84 coordinate rings. Filtering by county or township needs no extra. Queries by coordinates, `contains()` and the Shapely geometries in `alert.geometry` need `cwa[geo]`; without it they raise `MissingDependencyError`.
+## Warning fields
+
+| Field | Meaning |
+| --- | --- |
+| `type` | The kind of warning, an `AlertType` |
+| `title` | The title, such as `豪雨特報` |
+| `text` | The full text published by the CWA, or `None` |
+| `effective_at`, `expires_at` | When it takes effect and expires |
+| `areas` | The published affected areas, each with a `label`, `county` and `township` |
+| `polygons` | The coverage polygons published with typhoon warnings, as coordinates; empty for other warnings |
+
+## Does it affect a place?
+
+CWA warnings describe their coverage in varying detail: some list townships, some only counties, and some say things like "mountain areas". That is why `alert.affects(place)` returns one of three results rather than `True` or `False`:
+
+| Result | Meaning | Suggested handling |
+| --- | --- | --- |
+| `Match.YES` | Definitely affects the place | Show the warning |
+| `Match.NO` | Definitely does not | Skip it |
+| `Match.UNKNOWN` | Not enough detail to tell, for example only the county is listed, or the area is described as "mountain areas" | Treat it as possibly affecting the place, and show `alert.areas` so users can judge |
+
+```python
+from cwa import Match
+
+for alert in cwa.alerts.active("臺北市信義區"):
+    match alert.affects("臺北市信義區"):
+        case Match.YES:
+            print("Affects this township:", alert.title)
+        case Match.UNKNOWN:
+            areas = ", ".join(area.label for area in alert.areas)
+            print("May affect this township:", alert.title, areas)
+```
+
+When you query by place, `active()` drops only `Match.NO` warnings and keeps `Match.UNKNOWN` ones, so an important warning is never missed.
+
+To check a point, use `alert.contains(coordinates)`, which also returns a `Match`. It needs `cwa[geo]` because polygon matching uses Shapely; `alert.geometry` gives the Shapely polygons too. Without it, both raise `MissingDependencyError`.
 
 ## Completeness
 
-When `alerts.complete` is `False`, part of the data is stale or incomplete, so an empty result does not mean there are no active warnings.
+Warnings come from several datasets. If one of them is out of date or incomplete, `complete` is `False`:
+
+```python
+alerts = cwa.alerts.active("臺北市信義區")
+if not alerts.complete:
+    print("Warning data may be incomplete; try again later")
+```
+
+In that case, finding no warnings does not mean there are none. Check that `complete` is `True` before showing "no active warnings"; if it is `False`, query again later or tell users the data may be incomplete.

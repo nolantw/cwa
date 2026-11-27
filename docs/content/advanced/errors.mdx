@@ -1,9 +1,9 @@
 ---
 title: 錯誤處理
-description: SDK 引發的例外及處理方式。
+description: SDK 引發的例外、發生時機及處理方式。
 ---
 
-所有例外皆繼承自 `CWAError`：
+SDK 的所有例外都繼承自 `CWAError`。只想避免程式中斷時，捕捉 `CWAError` 即可；需要針對不同情況處理時，捕捉下表中的個別例外。
 
 ```python
 import cwa
@@ -11,24 +11,33 @@ import cwa
 try:
     w = cwa.weather.get("中正區")
 except cwa.AmbiguousLocationError as error:
-    print(error.candidates)
+    print("請選擇：", error.candidates)
 except cwa.RateLimitError as error:
-    print(error.retry_after)
+    print(f"請求太頻繁，{error.retry_after} 秒後再試")
 except cwa.CWAError as error:
-    print(error)
+    print("查詢失敗：", error)
 ```
 
-| 例外 | 時機 |
-| --- | --- |
-| `ConfigurationError` | 未設定授權碼或用戶端設定有誤 |
-| `AuthenticationError` | 授權碼無效或已失效 |
-| `RateLimitError` | 超過請求頻率限制，`retry_after` 為建議等待秒數 |
-| `TransportError`、`RequestTimeoutError` | 網路錯誤或逾時 |
-| `UpstreamError` | 氣象署回傳其他錯誤 |
-| `DataValidationError` | 回應內容不符預期，或資料已過期 |
-| `NotFoundError` | 查無資料集、測站或鄉鎮資料 |
-| `UnknownLocationError`、`AmbiguousLocationError` | 地名無法辨識或對應多個地點 |
-| `BatchError` | 批次查詢中有地點失敗，見 `failures` 及 `completed` |
-| `MissingDependencyError` | 未安裝匯出或幾何運算所需的額外套件 |
+## 例外一覽
 
-暫時性的網路錯誤及伺服器錯誤會自動重試，次數由 `CWA(retries=...)` 設定。授權碼錯誤不會重試。
+| 例外 | 發生時機 | 建議處理 |
+| --- | --- | --- |
+| `ConfigurationError` | 未設定授權碼，或用戶端參數有誤 | 檢查 `CWA_API_KEY` 及用戶端參數 |
+| `AuthenticationError` | 授權碼無效或已失效 | 至[開放資料平臺](https://opendata.cwa.gov.tw/user/authkey)確認授權碼 |
+| `RateLimitError` | 超過氣象署的請求頻率限制 | 等待 `retry_after` 秒後重試；氣象署未提供時為 `None` |
+| `RequestTimeoutError` | 請求逾時 | 稍後重試，或調高 `CWA(timeout=...)` |
+| `TransportError` | 網路連線失敗 | 檢查網路後重試 |
+| `UpstreamError` | 氣象署回傳其他錯誤 | 稍後重試 |
+| `DataValidationError` | 氣象署回應的格式不符預期 | 通常是氣象署暫時性問題，稍後重試；持續發生請[回報問題](https://github.com/nolantw/cwa/issues) |
+| `NotFoundError` | 查無資料集、測站或鄉鎮資料 | 確認代碼或地點 |
+| `UnknownLocationError` | 地名無法辨識 | 確認拼寫，或改用常數 |
+| `AmbiguousLocationError` | 地名對應多個鄉鎮 | 從 `candidates` 中選擇全名 |
+| `BatchError` | 批次查詢中有地點失敗 | 見[部分失敗](/advanced/batch#部分失敗) |
+| `MissingDependencyError` | 使用的功能需要未安裝的額外套件 | 依訊息安裝，見[選用功能](/#選用功能) |
+| `ClientClosedError` | 用戶端關閉後仍呼叫 | 在 `with` 區塊內使用用戶端 |
+
+傳入不合法的參數，例如 `days=8`，會引發 Python 內建的 `ValueError`，不屬於 `CWAError`。
+
+## 自動重試
+
+網路錯誤、逾時及氣象署的暫時性錯誤會自動重試，預設最多 3 次，總等待時間不超過 30 秒，次數可用 `CWA(retries=...)` 調整。授權碼錯誤及參數錯誤重試也不會成功，因此不會重試。

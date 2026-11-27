@@ -6,6 +6,15 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- `Forecast.at()` and `Forecast.between()` accept naive datetimes and treat them as Taiwan time (Asia/Taipei) instead of raising `ValueError`. Timezone-aware datetimes work as before.
+
+### Fixed
+
+- Daily forecast `temperature.min`, `temperature.max` and `condition` were always `None`. The CWA publishes lows, highs and the weather condition for 12-hour periods, 06:00–18:00 and 18:00–06:00, but the SDK accepted only periods covering exactly midnight to midnight. `min` and `max` now combine every period covering the date, and `condition` uses the daytime period. Forecast queries therefore always read both the three-day and one-week forecast for each county, so `days` of 3 or less now makes two requests instead of one.
+- `complete` on active warnings was always `False`. The county warning dataset, `W-C0033-001`, never carries an issue time, and that no longer marks it incomplete.
+
 ## [0.2.0] - 2026-11-27
 
 ### Changed

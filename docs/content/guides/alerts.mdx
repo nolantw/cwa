@@ -1,29 +1,74 @@
 ---
 title: 警特報
-description: 依縣市、鄉鎮或座標查詢生效中的天氣警特報。
+description: 查詢生效中的天氣警特報，並判斷是否影響某個地點。
 ---
+
+`cwa.alerts.active()` 取得目前生效中的天氣警特報，例如豪雨特報、低溫特報及颱風警報。可以查詢全部，也可以只取影響某個地點的警特報。
 
 ```python
 import cwa
 
-alerts = cwa.alerts.active("臺北市信義區")
-
-for alert in alerts:
-    print(alert.type, alert.title, alert.effective_at, alert.expires_at)
-    print(alert.affects("臺北市信義區"))
-
-everything = cwa.alerts.active()
-rain = cwa.alerts.active(cwa.County.TAIPEI, alert_type=cwa.AlertType.RAIN)
+for alert in cwa.alerts.active("臺北市信義區"):
+    print(alert.title, alert.effective_at, alert.expires_at)
 ```
 
-不傳地點時回傳全部生效中的警特報。`alert.text` 為原文，`alert.areas` 為發布的影響地區。
+## 篩選
 
-## 涵蓋範圍
+| 寫法 | 取得 |
+| --- | --- |
+| `active()` | 全臺所有生效中的警特報 |
+| `active("臺北市信義區")` | 影響此鄉鎮的警特報 |
+| `active(County.TAIPEI)` | 影響此縣市的警特報 |
+| `active(Coordinates(...))` | 涵蓋此座標的警特報，需安裝 `cwa[geo]` |
+| `active(..., alert_type=AlertType.RAIN)` | 只取某一類警特報 |
 
-`affects()` 及 `contains()` 回傳 `Match.YES`、`Match.NO` 或 `Match.UNKNOWN`。部分警特報只列出縣市，此時鄉鎮的比對結果為 `Match.UNKNOWN`，該警特報仍包含於查詢結果中。
+`AlertType` 有 `RAIN`（豪大雨）、`FOG`（濃霧）、`WIND`（陸上強風）、`COLD`（低溫）、`HEAT`（高溫）、`TYPHOON`（颱風）、`THUNDERSTORM`（大雷雨）及 `OTHER`。
 
-颱風警報另附發布的多邊形：`alert.polygons` 為 WGS84 座標環。依縣市或鄉鎮篩選不需額外套件。依座標查詢、`contains()` 及 Shapely 幾何 `alert.geometry` 需安裝 `cwa[geo]`，未安裝時引發 `MissingDependencyError`。
+## 警特報欄位
+
+| 欄位 | 說明 |
+| --- | --- |
+| `type` | 警特報類型，`AlertType` |
+| `title` | 標題，例如 `豪雨特報` |
+| `text` | 氣象署發布的完整內文，未提供時為 `None` |
+| `effective_at`、`expires_at` | 生效及失效時間 |
+| `areas` | 發布的影響地區，每筆有 `label`、`county` 及 `township` |
+| `polygons` | 颱風警報發布的範圍多邊形，以經緯度表示；其他警特報為空 |
+
+## 判斷是否影響某地
+
+氣象署發布的影響範圍詳細程度不一：有的列到鄉鎮，有的只列縣市，有的只寫「山區」等描述。因此 `alert.affects(地點)` 回傳三種結果，而不是 `True` 或 `False`：
+
+| 結果 | 意義 | 建議處理 |
+| --- | --- | --- |
+| `Match.YES` | 確定影響此地 | 顯示警特報 |
+| `Match.NO` | 確定不影響此地 | 略過 |
+| `Match.UNKNOWN` | 資料不足以判斷，例如只列出縣市，或以「山區」描述範圍 | 視為可能影響，並顯示 `alert.areas` 讓使用者自行判斷 |
+
+```python
+from cwa import Match
+
+for alert in cwa.alerts.active("臺北市信義區"):
+    match alert.affects("臺北市信義區"):
+        case Match.YES:
+            print("影響本區：", alert.title)
+        case Match.UNKNOWN:
+            areas = "、".join(area.label for area in alert.areas)
+            print("可能影響：", alert.title, areas)
+```
+
+依地點查詢時，`active()` 只排除 `Match.NO` 的警特報，`Match.UNKNOWN` 的仍會保留，以免漏掉重要警報。
+
+以座標判斷時使用 `alert.contains(座標)`，同樣回傳 `Match`。這需要安裝 `cwa[geo]`，因為比對多邊形使用 Shapely；`alert.geometry` 也可取得 Shapely 多邊形。未安裝時引發 `MissingDependencyError`。
 
 ## 資料完整性
 
-`alerts.complete` 為 `False` 時表示部分資料過期或不完整，空結果不代表沒有生效中的警特報。
+警特報來自多個資料集。若其中某個資料集過期或內容不完整，`complete` 會是 `False`：
+
+```python
+alerts = cwa.alerts.active("臺北市信義區")
+if not alerts.complete:
+    print("警特報資料可能不完整，請稍後再查詢")
+```
+
+此時沒有查到警特報，不代表真的沒有。顯示「目前無警特報」之前請先確認 `complete` 為 `True`；若為 `False`，可稍後重新查詢，或提示使用者資料可能不完整。

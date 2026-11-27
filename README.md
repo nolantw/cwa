@@ -10,54 +10,62 @@
 
 <p align="center"><strong>繁體中文</strong> | <a href="https://github.com/nolantw/cwa/blob/main/README.en.md">English</a></p>
 
+輸入地名，就能取得鄉鎮預報、鄰近測站的即時觀測值及生效中的警特報。cwa 負責呼叫氣象署 API、驗證回應，並把資料整理成有型別的 Python 物件，不需要自己解析 JSON 或 XML。
+
 ## 安裝
+
+需要 Python 3.13 以上版本。
 
 ```shell
 pip install cwa
 ```
 
-或使用 uv：
+使用 uv 則執行 `uv add cwa`。匯出表格、座標比對等選用功能需要額外套件，見[選用功能](https://nolantw.github.io/cwa/#選用功能)。
+
+## 設定授權碼
+
+至中央氣象署開放資料平臺[申請授權碼](https://opendata.cwa.gov.tw/user/authkey)，並設為環境變數 `CWA_API_KEY`：
 
 ```shell
-uv add cwa
-```
-
-需要 Python 3.13 以上版本。Polars、Pandas 及 Arrow 匯出請安裝 `cwa[polars]`、`cwa[pandas]`、`cwa[arrow]` 或 `cwa[all]`。
-
-## 使用
-
-至中央氣象署開放資料平臺[申請授權碼](https://opendata.cwa.gov.tw/user/authkey)，並設定為環境變數：
-
-```shell
+# macOS、Linux
 export CWA_API_KEY="授權碼"
 ```
+
+```powershell
+# Windows PowerShell
+$env:CWA_API_KEY = "授權碼"
+```
+
+## 範例
 
 ```python
 import cwa
 
-r = cwa.weather.get("臺北市信義區")
-print(r.location.full_name)  # 臺北市信義區
-print(r.current.station.name)  # 信義
-print(r.current.temperature)  # 22.5
-print(r.tomorrow.precipitation.max_probability)  # 20
-print(r.alerts.alerts)  # ()
+w = cwa.weather.get("臺北市信義區")
+
+if w.current:  # 附近沒有符合條件的測站時為 None
+    print(w.current.station.name, w.current.temperature)  # 信義 22.5
+if w.tomorrow:
+    print(w.tomorrow.precipitation.max_probability)  # 20
+for alert in w.alerts:
+    print(alert.title)
 ```
 
 ## 功能
 
-* 依地名、`cwa.Township.TAIPEI.XINYI` 或經緯度指定地點
-* 一至七日鄉鎮天氣預報
-* 鄰近測站觀測值、測站清單
-* 依縣市、鄉鎮或座標篩選生效中的警特報
-* 有感地震報告及各地震度
-* 颱風動態及預測路徑
-* 多個地點批次查詢，提供同步與非同步 API
-* 匯出為 Polars、Pandas 或 Arrow 表格
-* 原始資料集讀取
+| 功能 | 說明 |
+| --- | --- |
+| [綜合天氣](https://nolantw.github.io/cwa/guides/weather) | 一次取得預報、目前天氣及警特報 |
+| [預報](https://nolantw.github.io/cwa/guides/forecast) | 一至七日鄉鎮預報，可依日期或時刻查詢 |
+| [觀測值及測站](https://nolantw.github.io/cwa/guides/observations) | 鄰近測站的即時觀測值、測站清單 |
+| [警特報](https://nolantw.github.io/cwa/guides/alerts) | 依縣市、鄉鎮或座標篩選生效中的警特報 |
+| [地震](https://nolantw.github.io/cwa/guides/earthquakes) | 有感地震報告、各地震度、震央距離 |
+| [颱風](https://nolantw.github.io/cwa/guides/typhoons) | 颱風位置及預測路徑 |
+| [批次查詢與匯出](https://nolantw.github.io/cwa/advanced/batch) | 一次查詢多個地點，匯出為 Polars、Pandas 或 Arrow 表格 |
+| [用戶端與快取](https://nolantw.github.io/cwa/advanced/clients) | 重複使用連線、非同步查詢、記憶體快取 |
+| [原始資料集](https://nolantw.github.io/cwa/advanced/datasets) | 以資料集編號讀取 SDK 尚未包裝的資料 |
 
-## 文件
-
-[使用說明及 API 參考](https://nolantw.github.io/cwa/)
+完整說明見[文件網站](https://nolantw.github.io/cwa/)。
 
 ## 貢獻
 

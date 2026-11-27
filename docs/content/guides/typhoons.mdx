@@ -1,7 +1,9 @@
 ---
 title: 颱風
-description: 生效中的颱風及熱帶性低氣壓動態。
+description: 生效中的颱風及熱帶性低氣壓位置與預測路徑。
 ---
+
+`cwa.typhoons.active()` 取得氣象署目前追蹤中的颱風及熱帶性低氣壓，包含目前位置、強度及預測路徑。
 
 ```python
 import cwa
@@ -12,6 +14,22 @@ for cyclone in cwa.typhoons.active():
         print(point.valid_at, point.position)
 ```
 
-結果包含熱帶性低氣壓，`classification` 區分颱風及熱帶性低氣壓。`position` 為中心位置，`forecast_track` 為預測路徑。有颱風動態不代表臺灣發布颱風警報，警報請見[警特報](/guides/alerts)。
+沒有颱風時回傳空的 tuple。颱風消散後，氣象署仍會保留最後一筆資料；SDK 會排除最後分析時間超過 12 小時的颱風。
 
-颱風消散後，氣象署仍會保留最後一筆動態；最後分析時間超過 12 小時的颱風不列入結果。目前沒有颱風時回傳空的 tuple。
+追蹤中的颱風不一定會影響臺灣。氣象署是否發布海上或陸上颱風警報，請查詢[警特報](/guides/alerts)的 `AlertType.TYPHOON`。
+
+## 颱風欄位
+
+| 欄位 | 說明 |
+| --- | --- |
+| `name` | 中文名稱；熱帶性低氣壓尚未命名時為 `None` |
+| `international_name` | 國際名稱 |
+| `classification` | `CycloneClassification.TYPHOON`（颱風）或 `TROPICAL_DEPRESSION`（熱帶性低氣壓） |
+| `analyzed_at` | 最後分析時間 |
+| `position` | 中心位置經緯度 |
+| `pressure` | 中心氣壓（hPa） |
+| `max_wind_speed`、`max_gust_speed` | 近中心最大風速、最大陣風（m/s） |
+| `moving_speed`、`moving_direction` | 移動速度及方向 |
+| `forecast_track` | 預測路徑，依時間排列 |
+
+預測路徑的每一點有 `valid_at`（預測時間）、`position`、`pressure`、`max_wind_speed` 及 `max_gust_speed`。氣象署未提供的項目為 `None`。

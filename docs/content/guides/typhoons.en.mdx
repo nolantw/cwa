@@ -1,7 +1,9 @@
 ---
 title: Typhoons
-description: Active typhoons and tropical depressions.
+description: Positions and forecast tracks of active typhoons and tropical depressions.
 ---
+
+`cwa.typhoons.active()` returns the typhoons and tropical depressions the CWA is tracking, with their current position, strength and forecast track.
 
 ```python
 import cwa
@@ -12,6 +14,22 @@ for cyclone in cwa.typhoons.active():
         print(point.valid_at, point.position)
 ```
 
-Results include tropical depressions; `classification` tells typhoons and depressions apart. `position` is the center and `forecast_track` the forecast track. An active cyclone does not mean a typhoon warning has been issued for Taiwan; see [Warnings](/en/guides/alerts).
+With no active typhoon, the result is an empty tuple. The CWA keeps a typhoon's last entry after it dissipates; the SDK leaves out any typhoon last analyzed more than 12 hours ago.
 
-CWA keeps the last bulletin of a cyclone after it dissipates; cyclones whose latest analysis is more than 12 hours old are left out. With no active cyclone, the result is an empty tuple.
+A tracked typhoon does not necessarily affect Taiwan. Whether the CWA has issued a sea or land typhoon warning is in [Warnings](/en/guides/alerts), under `AlertType.TYPHOON`.
+
+## Typhoon fields
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Chinese name; `None` for an unnamed tropical depression |
+| `international_name` | International name |
+| `classification` | `CycloneClassification.TYPHOON` or `TROPICAL_DEPRESSION` |
+| `analyzed_at` | Time of the latest analysis |
+| `position` | Center coordinates |
+| `pressure` | Central pressure (hPa) |
+| `max_wind_speed`, `max_gust_speed` | Maximum sustained wind and gust near the center (m/s) |
+| `moving_speed`, `moving_direction` | Speed and direction of movement |
+| `forecast_track` | Forecast track, in time order |
+
+Each forecast track point has `valid_at` (the forecast time), `position`, `pressure`, `max_wind_speed` and `max_gust_speed`. Anything the CWA does not provide is `None`.

@@ -1,25 +1,60 @@
 ---
 title: 原始資料集
-description: 以資料集編號讀取氣象署開放資料。
+description: 以資料集編號讀取氣象署開放資料，包含 SDK 尚未包裝的資料集。
 ---
 
-`datasets.get()` 回傳 JSON，`datasets.raw()` 回傳原始位元組，可用於 SDK 尚未提供專屬 API 的資料集：
+SDK 只為部分資料集提供專屬 API。需要其他資料，例如潮汐、紫外線指數或日出日沒時刻時，可以用資料集編號直接讀取，SDK 仍會處理授權碼、重試及快取。
+
+資料集編號及可用參數見[氣象署 API 文件](https://opendata.cwa.gov.tw/dist/opendata-swagger.html)。
+
+## 讀取 JSON
+
+```python
+from cwa import datasets
+
+rain = datasets.get("O-A0002-001")  # 雨量觀測站
+sunrise = datasets.get("A-B0062-001", params={"CountyName": "臺北市"})
+```
+
+`get()` 回傳解析後的 JSON，也就是由 `dict`、`list`、字串及數字組成的資料，結構與氣象署文件相同。
+
+`params` 為氣象署 API 的查詢參數，依各資料集文件填寫。授權碼由 SDK 加入，不可放在 `params` 中，否則引發 `ValueError`。
+
+## 讀取原始內容
+
+需要 XML 等其他格式時，使用 `raw()` 取得未經處理的位元組：
+
+```python
+xml = datasets.raw("W-C0034-001", params={"format": "XML"})
+```
+
+`get()` 只處理 JSON；指定其他格式時請改用 `raw()`。
+
+## 已驗證的預報資料集
+
+鄉鎮預報資料集另有描述物件。`get()` 傳入描述物件時，會依資料結構驗證，並回傳有型別的物件，而不是 JSON：
 
 ```python
 from cwa import County, datasets
 
-data = datasets.get("O-A0001-001")
-xml = datasets.raw("W-C0034-001", params={"format": "XML"})
-```
-
-`params` 依氣象署 API 文件傳遞，不可包含授權碼。`get()` 只接受 JSON 格式，其他格式請使用 `raw()`。
-
-傳入資料集描述物件時，`get()` 回傳經驗證的資料：
-
-```python
-short, week = datasets.COUNTY_FORECASTS[County.TAIPEI]
-forecast = datasets.get(short)
+three_day, one_week = datasets.COUNTY_FORECASTS[County.TAIPEI]
+forecast = datasets.get(three_day)
 print(forecast.records.locations[0].name)
 ```
 
-傳入清單時回傳以資料集為鍵的對照表。
+| 描述物件 | 資料集 |
+| --- | --- |
+| `datasets.COUNTY_FORECASTS[縣市]` | 該縣市的（三日預報, 一週預報） |
+| `datasets.NATIONWIDE_TOWNSHIP_3_DAY` | 全臺鄉鎮三日預報 |
+| `datasets.NATIONWIDE_TOWNSHIP_7_DAY` | 全臺鄉鎮一週預報 |
+
+一般情況使用[預報](/guides/forecast)即可；需要 SDK 未整理的預報項目時，再使用這些描述物件。
+
+## 一次讀取多個
+
+傳入清單時同時發出請求，回傳以資料集為鍵的結果：
+
+```python
+results = datasets.get(["O-A0002-001", "O-A0003-001"])
+rain = results["O-A0002-001"]
+```

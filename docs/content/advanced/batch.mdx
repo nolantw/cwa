@@ -1,11 +1,20 @@
 ---
 title: 批次查詢與匯出
-description: 一次查詢多個地點，並將預報匯出為表格。
+description: 一次查詢多個地點，並將預報匯出為 Polars、Pandas 或 Arrow 表格。
 ---
 
-## 多個地點
+需要多個鄉鎮的資料時，一次傳入全部地點，比逐一呼叫快得多：同一縣市的鄉鎮共用一次請求，不同縣市則同時發出請求。
 
-傳入清單或縣市時，回傳以鄉鎮為鍵的唯讀對照表；`get_all()` 查詢全臺鄉鎮。同一縣市的鄉鎮共用一次請求：
+## 傳入多個地點
+
+`forecast.get()` 及 `weather.get()` 接受以下寫法，結果都以鄉鎮為鍵：
+
+| 寫法 | 查詢範圍 |
+| --- | --- |
+| `get([Township.TAIPEI.XINYI, "花蓮市"])` | 清單中的鄉鎮 |
+| `get(County.HUALIEN)` | 該縣市所有鄉鎮 |
+| `get([County.HUALIEN, "高雄市左營區"])` | 縣市與鄉鎮可混用 |
+| `get_all()` | 全臺所有鄉鎮 |
 
 ```python
 from cwa import CWA, County, Township
@@ -17,19 +26,54 @@ with CWA() as client:
 
 for town, forecast in forecasts.items():
     print(town.full_name, forecast.today)
+
+xinyi = forecasts[Township.TAIPEI.XINYI]
 ```
 
-任一地點失敗時引發 `BatchError`。指定 `errors="collect"` 則保留成功的結果：
+結果可以像 `dict` 一樣使用 `items()`、`keys()` 及 `[鄉鎮]` 取值，但不能修改。
+
+其他功能也接受清單，回傳以輸入為鍵的結果：
+
+| 方法 | 結果的鍵 |
+| --- | --- |
+| `alerts.active([...])` | 每個地點 |
+| `observations.nearest([...])` | 每個地點 |
+| `observations.latest([...])`、`stations.get([...])` | 每個測站代碼 |
+| `quake.distance_to([...])` | 每個地點 |
+
+## 部分失敗
+
+預設只要有一個地點失敗，就引發 `BatchError`。例外中保留了已完成及失敗的地點：
+
+| 屬性 | 內容 |
+| --- | --- |
+| `error.completed` | 成功的地點 |
+| `error.failures` | 失敗的地點及各自的例外 |
+
+若希望保留成功的結果、之後再處理失敗的地點，指定 `errors="collect"`。此時不引發例外，改為回傳 `BatchResult`：
 
 ```python
 with CWA() as client:
     result = client.forecast.get([Township.TAIPEI.XINYI, "花蓮市"], errors="collect")
 
+for town, forecast in result.successes.items():
+    print(town.full_name, forecast.today)
+
 for town, failure in result.failures.items():
     print(town.full_name, failure.kind.__name__, failure.message)
 ```
 
-## 匯出
+| 屬性 | 內容 |
+| --- | --- |
+| `successes` | 成功的地點及結果，與一般查詢的結果相同 |
+| `failures` | 失敗的地點及 `Failure` |
+| `complete` | 全部成功時為 `True` |
+
+`Failure` 記錄錯誤類型 `kind`（例如 `NotFoundError`）、訊息 `message` 及 HTTP 狀態碼 `status`。授權碼錯誤及用戶端設定錯誤不屬於單一地點的問題，即使指定 `collect` 仍會直接引發例外。
+
+## 匯出為表格
+
+預報可以匯出為 Polars、Pandas 或 Arrow 表格，每個鄉鎮的每一天為一列：
 
 ```python
 import polars as pl
@@ -39,6 +83,29 @@ daily = forecast.get(County.TAIPEI, days=3).to_polars()
 rainy = daily.filter(pl.col("precipitation_max_probability") >= 50)
 ```
 
-每個鄉鎮的每一天為一列，主要欄位為 `township_code`、`township`、`county`、`date`、`temperature_min`、`temperature_max`、`temperature_sampled_min`、`temperature_sampled_max`、`precipitation_max_probability`、`wind_max_speed`、`wind_max_speed_is_lower_bound`、`condition` 及 `as_of`，另含資料來源欄位。
+| 方法 | 需安裝 | 回傳 |
+| --- | --- | --- |
+| `to_polars()` | `cwa[polars]` | `polars.DataFrame` |
+| `to_pandas()` | `cwa[pandas]` | `pandas.DataFrame`，欄位使用 Arrow 型別，缺值為 `<NA>` |
+| `to_arrow()` | `cwa[arrow]` | `pyarrow.Table` |
 
-`to_polars()` 需安裝 `cwa[polars]`，`to_pandas()` 需安裝 `cwa[pandas]`，`to_arrow()` 需安裝 `cwa[arrow]`，三者可分別安裝，未安裝時引發 `MissingDependencyError`。各匯出格式的欄位及型別相同。
+三者可分別安裝，未安裝時引發 `MissingDependencyError`。單一鄉鎮的 `Forecast` 及多個鄉鎮的結果都可以匯出，各格式的欄位及型別相同：
+
+| 欄位 | 型別 | 說明 |
+| --- | --- | --- |
+| `township_code` | 字串 | 鄉鎮代碼 |
+| `township`、`county` | 字串 | 鄉鎮及縣市名稱 |
+| `date` | 日期 | 臺灣日期 |
+| `temperature_min`、`temperature_max` | 浮點數 | 氣象署發布的最低、最高溫（°C） |
+| `temperature_sampled_min`、`temperature_sampled_max` | 浮點數 | 逐時溫度預報的最小、最大值（°C） |
+| `precipitation_max_probability` | 整數 | 當日最高的時段降雨機率（%） |
+| `wind_max_speed` | 浮點數 | 當日最大風速（m/s） |
+| `wind_max_speed_is_lower_bound` | 布林 | 最大風速是否只發布下限 |
+| `condition` | 字串 | 白天的天氣現象 |
+| `as_of` | 時間（臺灣時區） | 查詢時間 |
+| `source_ids` | 字串清單 | 來源資料集編號 |
+| `source_retrieved_at`、`source_issued_at`、`source_updated_at` | 時間清單 | 各來源的取得、發布及更新時間 |
+| `source_stale`、`source_partial` | 布林 | 是否有來源過期或不完整 |
+| `sample_count` | 整數 | 當日的預報時段數 |
+
+各欄位的意義與[每日欄位](/guides/forecast#每日欄位)相同，缺值為 null。

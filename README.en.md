@@ -1,6 +1,6 @@
 <h1 align="center">cwa</h1>
 
-<p align="center">Python SDK for Taiwan's Central Weather Administration Open Data API.</p>
+<p align="center">A Python SDK for Taiwan's Central Weather Administration Open Data API.</p>
 
 <p align="center">
 <a href="https://github.com/nolantw/cwa/actions/workflows/ci.yml"><img src="https://github.com/nolantw/cwa/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
@@ -10,61 +10,69 @@
 
 <p align="center"><a href="https://github.com/nolantw/cwa/blob/main/README.md">繁體中文</a> | <strong>English</strong></p>
 
+Give it a place name and get the township forecast, the latest reading from a nearby station and the active weather warnings. cwa calls the CWA API, validates the responses and returns typed Python objects, so you never parse the JSON or XML yourself.
+
 ## Installation
+
+Requires Python 3.13 or later.
 
 ```shell
 pip install cwa
 ```
 
-Or with uv:
+With uv, run `uv add cwa`. Table export, coordinate matching and other optional features need extra packages; see [Optional features](https://nolantw.github.io/cwa/en/#optional-features).
+
+## API key
+
+[Apply for an API key](https://opendata.cwa.gov.tw/user/authkey) on the CWA Open Data platform and set it as the `CWA_API_KEY` environment variable:
 
 ```shell
-uv add cwa
-```
-
-Requires Python 3.13 or later. For Polars, Pandas and Arrow export, install `cwa[polars]`, `cwa[pandas]`, `cwa[arrow]` or `cwa[all]`.
-
-## Usage
-
-[Apply for an API key](https://opendata.cwa.gov.tw/user/authkey) on the CWA Open Data platform and set it as an environment variable:
-
-```shell
+# macOS, Linux
 export CWA_API_KEY="api-key"
 ```
+
+```powershell
+# Windows PowerShell
+$env:CWA_API_KEY = "api-key"
+```
+
+## Example
 
 ```python
 import cwa
 
-r = cwa.weather.get("臺北市信義區")
-print(r.location.full_name)  # 臺北市信義區
-print(r.current.station.name)  # 信義
-print(r.current.temperature)  # 22.5
-print(r.tomorrow.precipitation.max_probability)  # 20
-print(r.alerts.alerts)  # ()
+w = cwa.weather.get("臺北市信義區")
+
+if w.current:  # None when no nearby station qualifies
+    print(w.current.station.name, w.current.temperature)  # 信義 22.5
+if w.tomorrow:
+    print(w.tomorrow.precipitation.max_probability)  # 20
+for alert in w.alerts:
+    print(alert.title)
 ```
 
 ## Features
 
-* Locations by name, by constant such as `cwa.Township.TAIPEI.XINYI`, or by coordinates
-* One- to seven-day township forecasts
-* Nearby station observations and the station list
-* Active warnings by county, township or coordinates
-* Felt earthquake reports and local intensities
-* Typhoon positions and forecast tracks
-* Batch queries for several locations, with synchronous and asynchronous APIs
-* Export to Polars, Pandas or Arrow tables
-* Direct access to raw datasets
+| Feature | What it does |
+| --- | --- |
+| [Weather](https://nolantw.github.io/cwa/en/guides/weather) | Forecast, current conditions and warnings in one call |
+| [Forecasts](https://nolantw.github.io/cwa/en/guides/forecast) | One- to seven-day township forecasts, by date or by time |
+| [Observations and stations](https://nolantw.github.io/cwa/en/guides/observations) | Latest readings from nearby stations, and the station list |
+| [Warnings](https://nolantw.github.io/cwa/en/guides/alerts) | Active warnings by county, township or coordinates |
+| [Earthquakes](https://nolantw.github.io/cwa/en/guides/earthquakes) | Felt earthquake reports, local intensities and epicentral distances |
+| [Typhoons](https://nolantw.github.io/cwa/en/guides/typhoons) | Typhoon positions and forecast tracks |
+| [Batch queries and export](https://nolantw.github.io/cwa/en/advanced/batch) | Many locations in one call, exported to Polars, Pandas or Arrow |
+| [Clients and caching](https://nolantw.github.io/cwa/en/advanced/clients) | Connection reuse, async queries and in-memory caching |
+| [Raw datasets](https://nolantw.github.io/cwa/en/advanced/datasets) | Any dataset by ID, including ones the SDK does not wrap yet |
 
-## Documentation
+See the [documentation](https://nolantw.github.io/cwa/en/) for details.
 
-[Guides and API reference](https://nolantw.github.io/cwa/en/)
+## Contributing
 
-## Contribute
+See the [contributing guide](https://github.com/nolantw/cwa/blob/main/CONTRIBUTING.en.md) and the [changelog](https://github.com/nolantw/cwa/blob/main/CHANGELOG.en.md). Report problems on [GitHub Issues](https://github.com/nolantw/cwa/issues).
 
-See the [contributing guide](https://github.com/nolantw/cwa/blob/main/CONTRIBUTING.en.md) and the [changelog](https://github.com/nolantw/cwa/blob/main/CHANGELOG.en.md). Report issues on [GitHub Issues](https://github.com/nolantw/cwa/issues).
-
-Weather data comes from the [CWA Open Data platform](https://opendata.cwa.gov.tw/). cwa is an unofficial SDK and is not affiliated with the Central Weather Administration.
+Weather data comes from the [CWA Open Data platform](https://opendata.cwa.gov.tw/). cwa is unofficial and not affiliated with the CWA.
 
 ---
 
-<p align="center"><i>cwa is <a href="https://github.com/nolantw/cwa/blob/main/LICENSE">MIT licensed</a> code.</i></p>
+<p align="center"><i>cwa is released under the <a href="https://github.com/nolantw/cwa/blob/main/LICENSE">MIT License</a>.</i></p>

@@ -1,28 +1,66 @@
 ---
 title: Earthquakes
-description: Felt earthquake reports, local intensities and epicentral distance.
+description: Felt earthquake reports, local intensities and epicentral distances.
 ---
+
+`cwa.earthquakes` returns the CWA's felt earthquake reports, with magnitude, epicenter, depth and local intensities.
 
 ```python
 import cwa
 
-for quake in cwa.earthquakes.recent(limit=5):
-    print(quake.occurred_at, quake.magnitude, quake.depth_km, quake.epicenter_description)
-    print(quake.maximum_intensity, quake.intensity_at("臺北市"))
-    print(quake.distance_to("臺北市信義區"))
+quake = cwa.earthquakes.latest()
 
-latest = cwa.earthquakes.latest()
+if quake:
+    print(quake.occurred_at, quake.epicenter_description)
+    print(f"M{quake.magnitude}, {quake.depth_km} km deep, max intensity {quake.maximum_intensity}")
 ```
 
-Results include significant and small-area felt earthquakes, newest first.
+| Method | Returns |
+| --- | --- |
+| `latest()` | The newest report, or `None` if there is none |
+| `recent(limit=20)` | Recent reports, newest first, at most `limit` |
+
+Results include both kinds of report:
+
+| Report | Meaning | `number` |
+| --- | --- | --- |
+| Significant felt earthquake | Larger or more widely felt, with an official number | Report number |
+| Local felt earthquake | Smaller, felt only locally | `None` |
+
+## Earthquake fields
 
 | Field | Meaning |
 | --- | --- |
-| `number` | The report number; small-area reports have none and use `None` |
-| `magnitude`, `magnitude_scale` | Magnitude and its scale |
+| `occurred_at` | When it happened |
+| `magnitude`, `magnitude_scale` | Magnitude and its scale as the CWA writes it, such as `芮氏規模` (local magnitude) |
 | `depth_km` | Focal depth (km) |
 | `epicenter` | Epicenter coordinates |
-| `maximum_intensity` | The highest reported intensity |
-| `intensities` | Intensities published for each area |
+| `epicenter_description` | Where the epicenter is, in the CWA's Chinese wording |
+| `maximum_intensity` | The highest intensity anywhere in Taiwan |
+| `intensities` | Every intensity listed in the report |
+| `report_url` | The CWA report page, or `None` |
 
-`intensity_at()` returns only the intensity published for that exact area, or `None`; a county value is never used for a township. Intensities are `IntensityLevel` values and can be compared, for example `level >= IntensityLevel.FIVE_WEAK`. `distance_to()` returns the horizontal distance to the epicenter (km).
+## Intensity at a place
+
+```python
+level = quake.intensity_at("臺北市")
+```
+
+`intensity_at()` accepts a county, township or name and returns only an intensity the report **explicitly lists** for that place. If the report does not list it, the result is `None`; the SDK never substitutes the county's intensity for a township.
+
+Intensities are `IntensityLevel` values. They compare by size, and `str()` gives the CWA label:
+
+```python
+from cwa import IntensityLevel
+
+if level is not None and level >= IntensityLevel.FIVE_WEAK:
+    print(f"Intensity {level}, take care")  # Intensity 5弱, take care
+```
+
+## Epicentral distance
+
+`distance_to()` returns the horizontal distance from a place to the epicenter in km, not counting depth. The place can be a name, township or coordinates:
+
+```python
+print(quake.distance_to("臺北市信義區"))
+```

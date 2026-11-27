@@ -1,23 +1,57 @@
 ---
 title: Weather snapshots
-description: Get a township forecast, a nearby observation and warnings in one call.
+description: A township's forecast, current conditions and warnings in one call.
 ---
+
+`cwa.weather.get()` returns the three things most often needed for a township in one call: the forecast, current conditions from a nearby station and the active warnings. For a weather app or notifications, this is usually all you need.
 
 ```python
 import cwa
 
 w = cwa.weather.get("臺北市信義區", days=3)
+
+if w.current:
+    print("Now", w.current.temperature)
+if w.today:
+    print("Chance of rain today", w.today.precipitation.max_probability)
+for alert in w.alerts:
+    print(alert.title)
 ```
 
-| Field | Meaning |
+`days` works as in [Forecasts](/en/guides/forecast) and defaults to 7.
+
+| Field | Contains | Details |
+| --- | --- | --- |
+| `location` | The queried township | [Locations](/en/guides/locations) |
+| `as_of` | Query time | |
+| `current` | Current conditions, see below; `None` when no station qualifies | [Observations and stations](/en/guides/observations) |
+| `forecast` | The full forecast | [Forecasts](/en/guides/forecast) |
+| `today`, `tomorrow` | The forecasts for today and tomorrow, same as `forecast.today` and `forecast.tomorrow`; `None` when not covered | [Forecasts](/en/guides/forecast#daily-fields) |
+| `alerts` | Warnings affecting this township; loop over it with `for` | [Warnings](/en/guides/alerts) |
+
+## Current weather
+
+`current` comes from the nearest station within 10 km that has a reading from the last two hours. That station may be in a neighboring township.
+
+These fields are available directly on `current`:
+
+| Field | Description |
 | --- | --- |
-| `location` | The township queried |
-| `as_of` | When the query ran |
-| `current` | The latest reading from a nearby station, or `None` if no station qualifies |
-| `forecast` | The township forecast; see [Forecasts](/en/guides/forecast) |
-| `today`, `tomorrow` | Forecasts for today and tomorrow, or `None` without data |
-| `alerts` | Active warnings; see [Warnings](/en/guides/alerts) |
+| `current.station` | The reporting station, for example `current.station.name` |
+| `current.distance_km` | Distance from the station to the township's reference point (km) |
+| `current.observed_at` | Observation time |
+| `current.temperature` | Air temperature (°C) |
 
-`current` comes from the nearest station with a reading from the last two hours within 10 km, which may be in a neighboring district. The station, distance and observation time are in `current.station`, `current.distance_km` and `current.observed_at`; the other readings are in `current.observation`.
+Humidity, pressure, wind, rainfall and the weather condition are in `current.observation`:
 
-Passing a county or a list returns results keyed by township; see [Batch queries and export](/en/advanced/batch).
+```python
+if w.current:
+    obs = w.current.observation
+    print(obs.humidity, obs.pressure, obs.wind.speed, obs.precipitation.millimetres)
+```
+
+See [Observation fields](/en/guides/observations#observation-fields) for each field's unit and what a missing value means. To change the distance or time limits, use `cwa.observations.nearest()` instead.
+
+## Many townships
+
+Pass a county or a list to get results keyed by township; `get_all()` covers every township in Taiwan. See [Batch queries and export](/en/advanced/batch).

@@ -1,7 +1,9 @@
 ---
 title: 預報
-description: 一至七日鄉鎮天氣預報。
+description: 一至七日鄉鎮天氣預報，可依日期或時刻查詢。
 ---
+
+`cwa.forecast.get()` 取得一個鄉鎮未來一至七天的預報。結果可以逐日讀取，也可以查詢某個時刻或某段時間的預報。
 
 ```python
 import cwa
@@ -9,33 +11,70 @@ import cwa
 forecast = cwa.forecast.get("臺北市信義區", days=7)
 
 for day in forecast:
-    t = day.temperature
     condition = day.condition.description if day.condition else None
-    print(day.date, t.min, t.max, day.precipitation.max_probability, condition)
+    print(day.date, day.temperature.min, day.temperature.max, condition)
 ```
 
-`days` 為一至七，表示從今天起的臺灣日期數。`forecast.today`、`forecast.tomorrow` 及 `forecast.on(date)` 取得單日預報，無資料時為 `None`。
+`days` 指定要取得幾天的預報，可設 1 到 7，從今天（臺灣時間）算起。例如 `days=3` 取得今天、明天及後天，`days=1` 只取得今天。
+
+## 取得某一天
+
+| 寫法 | 取得 |
+| --- | --- |
+| `forecast.today` | 今天 |
+| `forecast.tomorrow` | 明天 |
+| `forecast.on(date(2026, 12, 1))` | 指定日期 |
+| `forecast[0]`、`forecast[-1]` | 依順序取第一天、最後一天 |
+
+`today`、`tomorrow` 及 `on()` 在預報未涵蓋該日時回傳 `None`，使用前請先確認：
+
+```python
+if forecast.tomorrow:
+    print(forecast.tomorrow.precipitation.max_probability)
+```
 
 ## 每日欄位
 
-| 欄位 | 說明 |
-| --- | --- |
-| `temperature.min`、`temperature.max` | 氣象署發布的當日最低、最高溫（°C），預報未涵蓋整日時為 `None` |
-| `temperature.sampled_min`、`temperature.sampled_max` | 當日各時刻溫度的最小、最大值 |
-| `precipitation.max_probability` | 當日各時段最高的降雨機率（%），不等於整日降雨機率 |
-| `wind.max_speed` | 當日最大風速（m/s）；`wind.max_speed_is_lower_bound` 為 `True` 時，氣象署僅發布下限，實際風速至少為此值 |
-| `condition` | 整日的天氣現象，僅於預報涵蓋整日時提供 |
-| `periods` | 當日所有原始預報時段 |
+| 欄位 | 說明 | 為 `None` 的情況 |
+| --- | --- | --- |
+| `date` | 臺灣日期 | |
+| `temperature.min`、`temperature.max` | 氣象署發布的最低、最高溫（°C），見下方說明 | 氣象署的時段未涵蓋整天時，通常是今天 |
+| `temperature.sampled_min`、`temperature.sampled_max` | 當日逐時溫度預報中的最小、最大值（°C） | 當日沒有逐時溫度預報時，也就是三日預報範圍以外的日子 |
+| `precipitation.max_probability` | 當日各時段中最高的降雨機率（%） | 當日沒有降雨機率預報時 |
+| `wind.max_speed` | 當日最大風速（m/s） | 當日沒有風速預報時 |
+| `condition` | 當天白天（06:00–18:00）的天氣現象，`condition.description` 為文字描述 | 白天時段已過或未發布時，通常是今天晚上 |
+| `periods` | 當日所有預報時段的原始值，見[原始預報時段](#原始預報時段) | |
 
-## 指定時間
+### 最低溫與取樣最低溫
 
-`at()` 取得某一時刻有效的預報值，`between()` 取得一段時間內的預報。時間須帶時區：
+兩組溫度來源不同，適用情況也不同：
+
+| | `min`、`max` | `sampled_min`、`sampled_max` |
+| --- | --- | --- |
+| 來源 | 氣象署發布的 12 小時最低、最高溫 | 逐時（或每 3 小時）的溫度預報 |
+| 涵蓋範圍 | 前一晚 18:00 至翌日 06:00，比日期略寬 | 只含當天的時刻 |
+| 有值的日子 | 明天起的每一天；今天的白天時段一過就沒有 | 三日預報涵蓋的日子 |
+
+氣象署以白天（06:00–18:00）及晚上（18:00–翌日 06:00）兩個時段發布最低溫及最高溫。SDK 取涵蓋當天的所有時段，也就是前一晚、白天及當晚，計算 `min` 與 `max`。因為晚上時段跨越午夜，`min` 可能來自前一天深夜或翌日清晨。
+
+顯示一般的「今日高低溫」時用 `min`、`max`；需要今天剩餘時段的溫度，或只要日期內的值時，用 `sampled_min`、`sampled_max`。
+
+### 降雨機率
+
+氣象署以 3 或 12 小時為一個時段發布降雨機率。`max_probability` 取當天各時段的最大值，例如上午 20%、下午 60% 時為 60。它表示「當天降雨機率最高的時段」，不是「整天會下雨的機率」。
+
+### 風速下限
+
+部分風速只發布下限，例如「11 m/s 以上」。此時 `wind.max_speed_is_lower_bound` 為 `True`，`max_speed` 為下限值，實際風速可能更強。
+
+## 指定時刻
+
+`at()` 取得某一時刻有效的預報，`between()` 取得一段時間內的預報。不帶時區的時間視為臺灣時間：
 
 ```python
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
-now = datetime.now(ZoneInfo("Asia/Taipei"))
+now = datetime.now()
 
 at = forecast.at(now + timedelta(hours=3))
 if at:
@@ -46,4 +85,26 @@ tonight = forecast.between(now, now + timedelta(hours=12))
 print(tonight.temperature.min(), tonight.temperature.max())
 ```
 
-`forecast.temperature` 為各時刻的溫度預報，`min()`、`max()`、`mean()` 略過缺值。
+| 方法 | 回傳 | 沒有資料時 |
+| --- | --- | --- |
+| `at(time)` | 該時刻有效的所有預報時段，見 `at.periods` | 回傳 `None` |
+| `between(start, end)` | 與這段時間重疊的預報，型別與 `forecast` 相同，可同樣逐日讀取 | 回傳沒有任何一天的預報 |
+
+時段包含起點、不包含終點：00:00 至 03:00 的時段在 00:00 有效，在 03:00 已不適用。`between()` 保留重疊時段的原始起訖時間，不會把時段截短。
+
+`forecast.temperature` 是各時刻的溫度預報，提供 `min()`、`max()` 及 `mean()`，計算時略過缺值，沒有任何值時回傳 `None`。
+
+## 原始預報時段
+
+`periods` 列出氣象署發布的每一筆預報，適合需要 SDK 未整理的項目時使用：
+
+| 欄位 | 說明 |
+| --- | --- |
+| `element` | 氣象署的預報項目名稱，例如 `溫度`、`3小時降雨機率` |
+| `sample.value` | 預報值；只發布下限的數值為 `LowerBound` |
+| `sample.start`、`sample.end` | 有效時段；單一時刻的預報 `end` 為 `None` |
+| `sample.source` | 此筆預報的[資料來源](/reading#資料來源) |
+
+## 多個鄉鎮
+
+傳入縣市或清單時，回傳以鄉鎮為鍵的結果，並可匯出為表格，見[批次查詢與匯出](/advanced/batch)。

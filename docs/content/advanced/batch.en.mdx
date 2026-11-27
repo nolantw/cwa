@@ -1,11 +1,20 @@
 ---
 title: Batch queries and export
-description: Query many locations at once and export forecasts as tables.
+description: Query many locations at once and export forecasts to Polars, Pandas or Arrow.
 ---
 
-## Several locations
+When you need data for several townships, pass them all at once. It is much faster than one call each: townships in the same county share one request, and requests for different counties run at the same time.
 
-Passing a list or a county returns a read-only mapping keyed by township; `get_all()` covers every township. Townships in the same county share one request:
+## Many locations
+
+`forecast.get()` and `weather.get()` accept these forms, and key every result by township:
+
+| Write | Covers |
+| --- | --- |
+| `get([Township.TAIPEI.XINYI, "花蓮市"])` | The listed townships |
+| `get(County.HUALIEN)` | Every township in the county |
+| `get([County.HUALIEN, "高雄市左營區"])` | Counties and townships mixed |
+| `get_all()` | Every township in Taiwan |
 
 ```python
 from cwa import CWA, County, Township
@@ -17,19 +26,54 @@ with CWA() as client:
 
 for town, forecast in forecasts.items():
     print(town.full_name, forecast.today)
+
+xinyi = forecasts[Township.TAIPEI.XINYI]
 ```
 
-If any location fails, `BatchError` is raised. With `errors="collect"`, successful results are kept:
+Use the result like a `dict`, with `items()`, `keys()` and `[township]`, but it cannot be modified.
+
+Other features accept lists too, keyed by input:
+
+| Method | Keyed by |
+| --- | --- |
+| `alerts.active([...])` | Each location |
+| `observations.nearest([...])` | Each location |
+| `observations.latest([...])`, `stations.get([...])` | Each station ID |
+| `quake.distance_to([...])` | Each location |
+
+## Partial failures
+
+By default, if any location fails the call raises `BatchError`. The exception keeps what finished and what failed:
+
+| Attribute | Contains |
+| --- | --- |
+| `error.completed` | The locations that succeeded |
+| `error.failures` | The failed locations and their exceptions |
+
+To keep the successful results and deal with failures later, pass `errors="collect"`. Nothing is raised; you get a `BatchResult` instead:
 
 ```python
 with CWA() as client:
     result = client.forecast.get([Township.TAIPEI.XINYI, "花蓮市"], errors="collect")
 
+for town, forecast in result.successes.items():
+    print(town.full_name, forecast.today)
+
 for town, failure in result.failures.items():
     print(town.full_name, failure.kind.__name__, failure.message)
 ```
 
-## Export
+| Attribute | Contains |
+| --- | --- |
+| `successes` | The successful locations and results, as in a normal query |
+| `failures` | The failed locations and their `Failure` |
+| `complete` | `True` when everything succeeded |
+
+A `Failure` records the error type `kind` (such as `NotFoundError`), the `message` and the HTTP `status`. An invalid API key or client setting is not a per-location problem, so it is raised even with `collect`.
+
+## Export to tables
+
+Forecasts export to Polars, Pandas or Arrow, one row per township and day:
 
 ```python
 import polars as pl
@@ -39,6 +83,29 @@ daily = forecast.get(County.TAIPEI, days=3).to_polars()
 rainy = daily.filter(pl.col("precipitation_max_probability") >= 50)
 ```
 
-Each row is one township and day. The main columns are `township_code`, `township`, `county`, `date`, `temperature_min`, `temperature_max`, `temperature_sampled_min`, `temperature_sampled_max`, `precipitation_max_probability`, `wind_max_speed`, `wind_max_speed_is_lower_bound`, `condition` and `as_of`, followed by source columns.
+| Method | Needs | Returns |
+| --- | --- | --- |
+| `to_polars()` | `cwa[polars]` | `polars.DataFrame` |
+| `to_pandas()` | `cwa[pandas]` | `pandas.DataFrame` with Arrow-backed columns; missing values are `<NA>` |
+| `to_arrow()` | `cwa[arrow]` | `pyarrow.Table` |
 
-`to_polars()` needs `cwa[polars]`, `to_pandas()` needs `cwa[pandas]` and `to_arrow()` needs `cwa[arrow]`. Each extra installs on its own; without it the export raises `MissingDependencyError`. All formats share the same columns and types.
+Each installs on its own and raises `MissingDependencyError` without its extra. Both a single `Forecast` and a multi-township result can be exported, and every format has the same columns and types:
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `township_code` | String | Township code |
+| `township`, `county` | String | Township and county names |
+| `date` | Date | Taiwan date |
+| `temperature_min`, `temperature_max` | Float | The low and high published by the CWA (°C) |
+| `temperature_sampled_min`, `temperature_sampled_max` | Float | Lowest and highest hourly temperature forecast (°C) |
+| `precipitation_max_probability` | Integer | The day's highest period probability of precipitation (%) |
+| `wind_max_speed` | Float | The day's highest wind speed (m/s) |
+| `wind_max_speed_is_lower_bound` | Boolean | Whether that speed is only a lower bound |
+| `condition` | String | The daytime weather |
+| `as_of` | Datetime (Taiwan time) | Query time |
+| `source_ids` | List of strings | Source dataset IDs |
+| `source_retrieved_at`, `source_issued_at`, `source_updated_at` | List of datetimes | Each source's retrieval, issue and update time |
+| `source_stale`, `source_partial` | Boolean | Whether any source was out of date or incomplete |
+| `sample_count` | Integer | Number of forecast periods in the day |
+
+Columns mean the same as the [daily fields](/en/guides/forecast#daily-fields); missing values are null.

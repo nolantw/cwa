@@ -1,25 +1,60 @@
 ---
 title: Raw datasets
-description: Read CWA open data by dataset ID.
+description: Read CWA open data by dataset ID, including datasets the SDK does not wrap.
 ---
 
-`datasets.get()` returns JSON and `datasets.raw()` returns the response bytes, for datasets the SDK has no dedicated API for:
+The SDK has dedicated APIs for only some datasets. For anything else, such as tides, the UV index or sunrise and sunset times, read the dataset by its ID; the SDK still handles the API key, retries and caching.
+
+Dataset IDs and their parameters are listed in the [CWA API documentation](https://opendata.cwa.gov.tw/dist/opendata-swagger.html).
+
+## Reading JSON
+
+```python
+from cwa import datasets
+
+rain = datasets.get("O-A0002-001")  # rain gauge stations
+sunrise = datasets.get("A-B0062-001", params={"CountyName": "臺北市"})
+```
+
+`get()` returns parsed JSON: data made of `dict`, `list`, strings and numbers, structured as in the CWA documentation.
+
+`params` holds the CWA API query parameters described for each dataset. The SDK adds the API key itself; putting it in `params` raises `ValueError`.
+
+## Reading raw content
+
+For XML or another format, use `raw()` to get the unprocessed bytes:
+
+```python
+xml = datasets.raw("W-C0034-001", params={"format": "XML"})
+```
+
+`get()` handles only JSON; use `raw()` for any other format.
+
+## Validated forecast datasets
+
+The township forecast datasets also have descriptor objects. Passing a descriptor to `get()` validates the response against its structure and returns typed objects instead of JSON:
 
 ```python
 from cwa import County, datasets
 
-data = datasets.get("O-A0001-001")
-xml = datasets.raw("W-C0034-001", params={"format": "XML"})
-```
-
-`params` are passed as described in the CWA API documentation and must not include the API key. `get()` accepts only JSON; use `raw()` for other formats.
-
-With a dataset descriptor, `get()` returns validated data:
-
-```python
-short, week = datasets.COUNTY_FORECASTS[County.TAIPEI]
-forecast = datasets.get(short)
+three_day, one_week = datasets.COUNTY_FORECASTS[County.TAIPEI]
+forecast = datasets.get(three_day)
 print(forecast.records.locations[0].name)
 ```
 
-A list returns a mapping keyed by dataset.
+| Descriptor | Dataset |
+| --- | --- |
+| `datasets.COUNTY_FORECASTS[county]` | That county's (three-day, one-week) forecasts |
+| `datasets.NATIONWIDE_TOWNSHIP_3_DAY` | Three-day forecasts for every township |
+| `datasets.NATIONWIDE_TOWNSHIP_7_DAY` | One-week forecasts for every township |
+
+[Forecasts](/en/guides/forecast) covers normal use; reach for these descriptors when you need forecast elements the SDK does not summarize.
+
+## Several at once
+
+Pass a list to request them simultaneously and get results keyed by dataset:
+
+```python
+results = datasets.get(["O-A0002-001", "O-A0003-001"])
+rain = results["O-A0002-001"]
+```

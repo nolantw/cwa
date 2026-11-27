@@ -1,9 +1,9 @@
 ---
 title: Errors
-description: Exceptions raised by the SDK and how to handle them.
+description: Exceptions raised by the SDK, when they happen and how to handle them.
 ---
 
-Every exception inherits from `CWAError`:
+Every SDK exception inherits from `CWAError`. Catch `CWAError` to keep your program running; catch the individual exceptions below to handle each case differently.
 
 ```python
 import cwa
@@ -11,24 +11,33 @@ import cwa
 try:
     w = cwa.weather.get("中正區")
 except cwa.AmbiguousLocationError as error:
-    print(error.candidates)
+    print("Pick one:", error.candidates)
 except cwa.RateLimitError as error:
-    print(error.retry_after)
+    print(f"Too many requests; retry in {error.retry_after} seconds")
 except cwa.CWAError as error:
-    print(error)
+    print("Query failed:", error)
 ```
 
-| Exception | When |
-| --- | --- |
-| `ConfigurationError` | No API key, or invalid client settings |
-| `AuthenticationError` | The API key is invalid or revoked |
-| `RateLimitError` | The request rate limit was exceeded; `retry_after` is the suggested wait in seconds |
-| `TransportError`, `RequestTimeoutError` | A network error or timeout |
-| `UpstreamError` | CWA returned another error |
-| `DataValidationError` | The response was unexpected or the data is stale |
-| `NotFoundError` | No such dataset, station or township record |
-| `UnknownLocationError`, `AmbiguousLocationError` | A place name is unknown or matches several places |
-| `BatchError` | A batch item failed; see `failures` and `completed` |
-| `MissingDependencyError` | The extra for an export or a geometry operation is not installed |
+## Exceptions
 
-Transient network and server errors are retried automatically, as many times as `CWA(retries=...)` allows. Rejected API keys are never retried.
+| Exception | When | What to do |
+| --- | --- | --- |
+| `ConfigurationError` | No API key is set, or a client setting is invalid | Check `CWA_API_KEY` and the client arguments |
+| `AuthenticationError` | The API key is invalid or expired | Check your key on the [Open Data platform](https://opendata.cwa.gov.tw/user/authkey) |
+| `RateLimitError` | The CWA's rate limit was exceeded | Retry after `retry_after` seconds; it is `None` when the CWA gives no delay |
+| `RequestTimeoutError` | A request timed out | Retry later, or raise `CWA(timeout=...)` |
+| `TransportError` | The network connection failed | Check the network and retry |
+| `UpstreamError` | The CWA returned another error | Retry later |
+| `DataValidationError` | The CWA response is not in the expected format | Usually temporary on the CWA side; retry later, and [report it](https://github.com/nolantw/cwa/issues) if it persists |
+| `NotFoundError` | A dataset, station or township has no data | Check the ID or location |
+| `UnknownLocationError` | A place name was not recognized | Check the spelling or use a constant |
+| `AmbiguousLocationError` | A place name matches several townships | Pick a full name from `candidates` |
+| `BatchError` | Some locations in a batch failed | See [Partial failures](/en/advanced/batch#partial-failures) |
+| `MissingDependencyError` | A feature needs an extra that is not installed | Install the extra named in the message; see [Optional features](/en/#optional-features) |
+| `ClientClosedError` | A client was used after closing | Use the client inside its `with` block |
+
+An invalid argument, such as `days=8`, raises Python's built-in `ValueError`, which is not a `CWAError`.
+
+## Automatic retries
+
+Network errors, timeouts and temporary CWA errors are retried automatically, up to 3 times by default and for no more than 30 seconds in total; change the count with `CWA(retries=...)`. Invalid keys and invalid arguments would fail again, so they are never retried.
