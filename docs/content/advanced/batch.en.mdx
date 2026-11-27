@@ -1,0 +1,44 @@
+---
+title: Batch queries and export
+description: Query many locations at once and export forecasts as tables.
+---
+
+## Several locations
+
+Passing a list or a county returns a read-only mapping keyed by township; `get_all()` covers every township. Townships in the same county share one request:
+
+```python
+from cwa import CWA, County, Township
+
+with CWA() as client:
+    forecasts = client.forecast.get(
+        [Township.TAIPEI.XINYI, County.HUALIEN, "高雄市左營區"], days=3
+    )
+
+for town, forecast in forecasts.items():
+    print(town.full_name, forecast.today)
+```
+
+If any location fails, `BatchError` is raised. With `errors="collect"`, successful results are kept:
+
+```python
+with CWA() as client:
+    result = client.forecast.get([Township.TAIPEI.XINYI, "花蓮市"], errors="collect")
+
+for town, failure in result.failures.items():
+    print(town.full_name, failure.kind.__name__, failure.message)
+```
+
+## Export
+
+```python
+import polars as pl
+from cwa import County, forecast
+
+daily = forecast.get(County.TAIPEI, days=3).to_polars()
+rainy = daily.filter(pl.col("precipitation_max_probability") >= 50)
+```
+
+Each row is one township and day. The main columns are `township_code`, `township`, `county`, `date`, `temperature_min`, `temperature_max`, `temperature_sampled_min`, `temperature_sampled_max`, `precipitation_max_probability`, `wind_max_speed`, `wind_max_speed_is_lower_bound`, `condition` and `as_of`, followed by source columns.
+
+`to_pandas()` needs `cwa[pandas]` and `to_arrow()` needs `cwa[arrow]`; without them they raise `MissingDependencyError`.

@@ -1,0 +1,12 @@
+{
+  "title": "使用指南",
+  "pages": [
+    "locations",
+    "weather",
+    "forecast",
+    "observations",
+    "alerts",
+    "earthquakes",
+    "typhoons"
+  ]
+}

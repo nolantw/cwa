@@ -1,0 +1,25 @@
+---
+title: 原始資料集
+description: 以資料集編號讀取氣象署開放資料。
+---
+
+`datasets.get()` 回傳 JSON，`datasets.raw()` 回傳原始位元組，可用於 SDK 尚未提供專屬 API 的資料集：
+
+```python
+from cwa import County, datasets
+
+data = datasets.get("O-A0001-001")
+xml = datasets.raw("W-C0034-001", params={"format": "XML"})
+```
+
+`params` 依氣象署 API 文件傳遞，不可包含授權碼。`get()` 只接受 JSON 格式，其他格式請使用 `raw()`。
+
+傳入資料集描述物件時，`get()` 回傳經驗證的資料：
+
+```python
+short, week = datasets.COUNTY_FORECASTS[County.TAIPEI]
+forecast = datasets.get(short)
+print(forecast.records.locations[0].name)
+```
+
+傳入清單時回傳以資料集為鍵的對照表。

@@ -1,0 +1,16 @@
+{
+  "title": "API 參考",
+  "pages": [
+    "weather",
+    "forecast",
+    "stations",
+    "observations",
+    "earthquakes",
+    "alerts",
+    "typhoons",
+    "datasets",
+    "locations",
+    "clients",
+    "results"
+  ]
+}

@@ -1,0 +1,27 @@
+---
+title: 警特報
+description: 依縣市、鄉鎮或座標查詢生效中的天氣警特報。
+---
+
+```python
+import cwa
+
+alerts = cwa.alerts.active("臺北市信義區")
+
+for alert in alerts:
+    print(alert.type, alert.title, alert.effective_at, alert.expires_at)
+    print(alert.affects("臺北市信義區"))
+
+everything = cwa.alerts.active()
+rain = cwa.alerts.active(cwa.County.TAIPEI, alert_type=cwa.AlertType.RAIN)
+```
+
+不傳地點時回傳全部生效中的警特報。`alert.text` 為原文，`alert.areas` 為發布的影響地區。
+
+## 涵蓋範圍
+
+`affects()` 及 `contains()` 回傳 `Match.YES`、`Match.NO` 或 `Match.UNKNOWN`。部分警特報只列出縣市，此時鄉鎮的比對結果為 `Match.UNKNOWN`，該警特報仍包含於查詢結果中。
+
+## 資料完整性
+
+`alerts.complete` 為 `False` 時表示部分資料過期或不完整，空結果不代表沒有生效中的警特報。

@@ -1,0 +1,51 @@
+---
+title: Locations
+description: Choose locations by name, constant or coordinates.
+---
+
+## Place names
+
+Use a full name or an unambiguous short name; both `台` and `臺` are accepted:
+
+```python
+import cwa
+
+cwa.weather.get("臺北市信義區")
+cwa.weather.get("台北市信義區")
+cwa.weather.get("左營區")
+cwa.weather.get("花蓮市")
+```
+
+A short name that matches several townships raises `AmbiguousLocationError`. For example, `"中正區"` exists in both Taipei and Keelung; the matches are in the exception's `candidates`. An unknown name raises `UnknownLocationError`.
+
+## Constants
+
+`Township` and `County` provide constants for every county and township, so editors can autocomplete them:
+
+```python
+from cwa import County, Township
+
+xinyi = Township.TAIPEI.XINYI
+print(xinyi.full_name, xinyi.code, xinyi.county is County.TAIPEI)
+
+for town in County.HUALIEN.townships:
+    print(town.name)
+
+town = Township.parse("高雄市左營區")
+county = County.parse("花蓮縣")
+```
+
+## Coordinates
+
+Observations, stations, warnings and earthquake distances accept latitude and longitude:
+
+```python
+from cwa import Coordinates
+
+taipei_101 = Coordinates(latitude=25.034, longitude=121.5645)
+
+reading = cwa.observations.nearest(taipei_101)
+alerts = cwa.alerts.active(taipei_101)
+```
+
+Coordinates are WGS84 degrees. Each township also has a reference point, `coordinates`, used to measure distances for township queries.

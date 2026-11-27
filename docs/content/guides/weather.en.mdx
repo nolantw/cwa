@@ -1,0 +1,23 @@
+---
+title: Weather snapshots
+description: Get a township forecast, a nearby observation and warnings in one call.
+---
+
+```python
+import cwa
+
+w = cwa.weather.get("臺北市信義區", days=3)
+```
+
+| Field | Meaning |
+| --- | --- |
+| `location` | The township queried |
+| `as_of` | When the query ran |
+| `current` | The latest reading from a nearby station, or `None` if no station qualifies |
+| `forecast` | The township forecast; see [Forecasts](/en/guides/forecast) |
+| `today`, `tomorrow` | Forecasts for today and tomorrow, or `None` without data |
+| `alerts` | Active warnings; see [Warnings](/en/guides/alerts) |
+
+`current` comes from the nearest station with a reading from the last two hours within 10 km, which may be in a neighboring district. The station, distance and observation time are in `current.station`, `current.distance_km` and `current.observed_at`; the other readings are in `current.observation`.
+
+Passing a county or a list returns results keyed by township; see [Batch queries and export](/en/advanced/batch).

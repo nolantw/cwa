@@ -1,0 +1,25 @@
+---
+title: Raw datasets
+description: Read CWA open data by dataset ID.
+---
+
+`datasets.get()` returns JSON and `datasets.raw()` returns the response bytes, for datasets the SDK has no dedicated API for:
+
+```python
+from cwa import County, datasets
+
+data = datasets.get("O-A0001-001")
+xml = datasets.raw("W-C0034-001", params={"format": "XML"})
+```
+
+`params` are passed as described in the CWA API documentation and must not include the API key. `get()` accepts only JSON; use `raw()` for other formats.
+
+With a dataset descriptor, `get()` returns validated data:
+
+```python
+short, week = datasets.COUNTY_FORECASTS[County.TAIPEI]
+forecast = datasets.get(short)
+print(forecast.records.locations[0].name)
+```
+
+A list returns a mapping keyed by dataset.

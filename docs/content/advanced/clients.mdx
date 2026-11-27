@@ -1,0 +1,48 @@
+---
+title: 用戶端與快取
+description: 重複使用連線、非同步查詢、自訂 HTTP 用戶端及快取。
+---
+
+## 用戶端
+
+模組函式每次呼叫皆會建立新連線。查詢多次時建議使用 `CWA`，各資源的用法與模組函式相同：
+
+```python
+from cwa import CWA
+
+with CWA(api_key="授權碼", timeout=30.0, retries=3) as client:
+    w = client.weather.get("臺北市信義區")
+    quake = client.earthquakes.latest()
+```
+
+## 非同步
+
+```python
+import asyncio
+from cwa import AsyncCWA
+
+async def main() -> None:
+    async with AsyncCWA() as client:
+        w = await client.weather.get("臺北市信義區")
+        print(w.current)
+
+asyncio.run(main())
+```
+
+## 自訂 HTTP 用戶端
+
+如需自訂逾時或代理伺服器，可將設定完成的 `httpx2.Client`（非同步為 `httpx2.AsyncClient`）傳入 `http_client=`。該用戶端須自行關閉，SDK 也不會替它啟用快取。
+
+## 快取
+
+每個用戶端在記憶體中保留最多 64 MiB 的回應快取，不寫入磁碟，關閉用戶端時一併釋放。氣象署的回應不提供快取標頭，因此依資料類型限定重複使用的時間：
+
+| 資料集 | 上限 |
+| --- | --- |
+| 預報（`F-`） | 10 分鐘 |
+| 觀測（`O-`） | 5 分鐘 |
+| 地震（`E-`） | 1 分鐘 |
+| 警特報及颱風（`W-`） | 不快取 |
+| 其他資料集 | 1 分鐘 |
+
+快取依授權碼區隔，`cache=False` 可停用。使用自訂 HTTP 用戶端時，可在該用戶端設定 `hishel.httpx2` 的快取傳輸層；同時指定 `cache=True` 會引發 `ConfigurationError`。

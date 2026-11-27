@@ -1,0 +1,49 @@
+---
+title: Forecasts
+description: One- to seven-day township forecasts.
+---
+
+```python
+import cwa
+
+forecast = cwa.forecast.get("臺北市信義區", days=7)
+
+for day in forecast:
+    t = day.temperature
+    condition = day.condition.description if day.condition else None
+    print(day.date, t.min, t.max, day.precipitation.max_probability, condition)
+```
+
+`days` ranges from one to seven and counts Taiwan calendar dates starting today. `forecast.today`, `forecast.tomorrow` and `forecast.on(date)` return one day, or `None` without data.
+
+## Daily fields
+
+| Field | Meaning |
+| --- | --- |
+| `temperature.min`, `temperature.max` | The daily low and high published by CWA (°C), or `None` when the forecast does not cover the whole day |
+| `temperature.sampled_min`, `temperature.sampled_max` | The lowest and highest hourly temperatures of the day |
+| `precipitation.max_probability` | The highest chance of rain among the day's periods (%), which is not the chance of rain for the whole day |
+| `wind.max_speed` | The highest wind speed of the day (m/s); when `wind.max_speed_is_lower_bound` is `True`, CWA published only a lower bound and the speed is at least this value |
+| `condition` | The weather for the whole day, provided only when the forecast covers the whole day |
+| `periods` | All published forecast periods for the day |
+
+## Specific times
+
+`at()` returns the values valid at an instant, and `between()` returns the forecast for a time window. Times must include a time zone:
+
+```python
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+now = datetime.now(ZoneInfo("Asia/Taipei"))
+
+at = forecast.at(now + timedelta(hours=3))
+if at:
+    for period in at.periods:
+        print(period.element, period.sample.value)
+
+tonight = forecast.between(now, now + timedelta(hours=12))
+print(tonight.temperature.min(), tonight.temperature.max())
+```
+
+`forecast.temperature` holds the hourly temperature forecast; `min()`, `max()` and `mean()` skip missing values.

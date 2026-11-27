@@ -1,0 +1,44 @@
+---
+title: 觀測值及測站
+description: 鄰近測站的即時觀測值及測站查詢。
+---
+
+## 鄰近觀測值
+
+```python
+import cwa
+
+reading = cwa.observations.nearest("臺北市信義區")
+
+if reading:
+    obs = reading.observation
+    print(reading.station.name, reading.distance_km, obs.observed_at)
+    print(obs.temperature, obs.humidity, obs.pressure)
+    print(obs.wind.speed, obs.wind.direction.degrees, obs.precipitation.millimetres)
+```
+
+預設僅採用 10 公里內、兩小時內的觀測值，可使用 `max_distance_km` 及 `max_age` 調整，傳入 `None` 取消限制。無符合條件的測站時回傳 `None`。
+
+| 欄位 | 說明 |
+| --- | --- |
+| `temperature` | 氣溫（°C） |
+| `humidity` | 相對濕度（%） |
+| `pressure` | 測站氣壓（hPa），不是海平面氣壓 |
+| `wind.speed`、`wind.direction` | 風速（m/s）及風向；`direction.kind` 區分角度、靜風、風向不定及未知 |
+| `precipitation.millimetres` | 臺灣時間午夜起的累積雨量（mm）；`precipitation.trace` 為 `True` 時表示微量降雨 |
+| `condition` | 天氣現象 |
+
+測站未回報的項目為 `None`。
+
+## 測站
+
+```python
+for item in cwa.stations.nearest("臺北市信義區", limit=3):
+    print(item.station.id, item.station.name, item.distance_km)
+
+station = cwa.stations.get("466920")
+latest = cwa.observations.latest(station)
+taipei_stations = cwa.stations.list(county=cwa.County.TAIPEI)
+```
+
+`observations.latest()` 可傳入測站或測站代碼；測站暫無觀測值時回傳 `None`，查無測站時引發 `NotFoundError`。

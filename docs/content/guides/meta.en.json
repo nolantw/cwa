@@ -1,0 +1,12 @@
+{
+  "title": "Guides",
+  "pages": [
+    "locations",
+    "weather",
+    "forecast",
+    "observations",
+    "alerts",
+    "earthquakes",
+    "typhoons"
+  ]
+}

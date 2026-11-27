@@ -1,0 +1,48 @@
+---
+title: Clients and caching
+description: Reuse connections, query asynchronously, and configure HTTP clients and caching.
+---
+
+## Clients
+
+Module functions open a new connection on every call. For several queries, use `CWA`; its resources work like the module functions:
+
+```python
+from cwa import CWA
+
+with CWA(api_key="api-key", timeout=30.0, retries=3) as client:
+    w = client.weather.get("臺北市信義區")
+    quake = client.earthquakes.latest()
+```
+
+## Async
+
+```python
+import asyncio
+from cwa import AsyncCWA
+
+async def main() -> None:
+    async with AsyncCWA() as client:
+        w = await client.weather.get("臺北市信義區")
+        print(w.current)
+
+asyncio.run(main())
+```
+
+## Custom HTTP clients
+
+For custom timeouts or proxies, pass a configured `httpx2.Client` (or `httpx2.AsyncClient`) as `http_client=`. You must close it yourself, and the SDK does not cache its responses.
+
+## Caching
+
+Each client keeps up to 64 MiB of responses in memory, never on disk, and releases them when it closes. CWA responses carry no cache headers, so reuse is limited per product type:
+
+| Datasets | Limit |
+| --- | --- |
+| Forecasts (`F-`) | 10 minutes |
+| Observations (`O-`) | 5 minutes |
+| Earthquakes (`E-`) | 1 minute |
+| Warnings and cyclones (`W-`) | Not cached |
+| Other datasets | 1 minute |
+
+Cached responses are separated by API key; `cache=False` disables caching. With a custom HTTP client, configure a `hishel.httpx2` cache transport on it instead; combining it with `cache=True` raises `ConfigurationError`.

@@ -1,0 +1,9 @@
+@import "@fumapress/astro/css/default.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-tc";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans TC Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}

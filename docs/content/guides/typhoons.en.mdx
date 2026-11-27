@@ -1,0 +1,17 @@
+---
+title: Typhoons
+description: Active typhoons and tropical depressions.
+---
+
+```python
+import cwa
+
+for cyclone in cwa.typhoons.active():
+    print(cyclone.name, cyclone.classification, cyclone.position, cyclone.max_wind_speed)
+    for point in cyclone.forecast_track:
+        print(point.valid_at, point.position)
+```
+
+Results include tropical depressions; `classification` tells typhoons and depressions apart. `position` is the center and `forecast_track` the forecast track. An active cyclone does not mean a typhoon warning has been issued for Taiwan; see [Warnings](/en/guides/alerts).
+
+CWA keeps the last bulletin of a cyclone after it dissipates; cyclones whose latest analysis is more than 12 hours old are left out. With no active cyclone, the result is an empty tuple.

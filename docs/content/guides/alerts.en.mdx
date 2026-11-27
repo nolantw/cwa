@@ -1,0 +1,27 @@
+---
+title: Warnings
+description: Active weather warnings by county, township or coordinates.
+---
+
+```python
+import cwa
+
+alerts = cwa.alerts.active("臺北市信義區")
+
+for alert in alerts:
+    print(alert.type, alert.title, alert.effective_at, alert.expires_at)
+    print(alert.affects("臺北市信義區"))
+
+everything = cwa.alerts.active()
+rain = cwa.alerts.active(cwa.County.TAIPEI, alert_type=cwa.AlertType.RAIN)
+```
+
+Without a location, all active warnings are returned. `alert.text` is the original text and `alert.areas` lists the published areas.
+
+## Coverage
+
+`affects()` and `contains()` return `Match.YES`, `Match.NO` or `Match.UNKNOWN`. Some warnings list only counties; a township then matches as `Match.UNKNOWN`, and the warning is still included in the results.
+
+## Completeness
+
+When `alerts.complete` is `False`, part of the data is stale or incomplete, so an empty result does not mean there are no active warnings.

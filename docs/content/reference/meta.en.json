@@ -1,0 +1,16 @@
+{
+  "title": "API reference",
+  "pages": [
+    "weather",
+    "forecast",
+    "stations",
+    "observations",
+    "earthquakes",
+    "alerts",
+    "typhoons",
+    "datasets",
+    "locations",
+    "clients",
+    "results"
+  ]
+}

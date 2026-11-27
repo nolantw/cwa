@@ -1,0 +1,44 @@
+---
+title: Observations and stations
+description: Current readings from nearby stations, and station lookup.
+---
+
+## Nearby readings
+
+```python
+import cwa
+
+reading = cwa.observations.nearest("臺北市信義區")
+
+if reading:
+    obs = reading.observation
+    print(reading.station.name, reading.distance_km, obs.observed_at)
+    print(obs.temperature, obs.humidity, obs.pressure)
+    print(obs.wind.speed, obs.wind.direction.degrees, obs.precipitation.millimetres)
+```
+
+By default only readings from the last two hours within 10 km are used. Adjust this with `max_distance_km` and `max_age`, or pass `None` to remove a limit. The result is `None` when no station qualifies.
+
+| Field | Meaning |
+| --- | --- |
+| `temperature` | Air temperature (°C) |
+| `humidity` | Relative humidity (%) |
+| `pressure` | Station pressure (hPa), not sea-level pressure |
+| `wind.speed`, `wind.direction` | Wind speed (m/s) and direction; `direction.kind` distinguishes degrees, calm, variable and unknown |
+| `precipitation.millimetres` | Rainfall since midnight Taiwan time (mm); `precipitation.trace` is `True` for a trace amount |
+| `condition` | Present weather |
+
+Items a station does not report are `None`.
+
+## Stations
+
+```python
+for item in cwa.stations.nearest("臺北市信義區", limit=3):
+    print(item.station.id, item.station.name, item.distance_km)
+
+station = cwa.stations.get("466920")
+latest = cwa.observations.latest(station)
+taipei_stations = cwa.stations.list(county=cwa.County.TAIPEI)
+```
+
+`observations.latest()` accepts a station or a station ID. It returns `None` when the station has no current reading and raises `NotFoundError` for an unknown station.

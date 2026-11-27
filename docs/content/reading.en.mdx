@@ -1,0 +1,36 @@
+---
+title: Data notes
+description: Time, units and data sources.
+---
+
+## Time
+
+- All times include a time zone. Dates use Taiwan time, and `today` is the Taiwan date when the query runs.
+- Forecast periods include their start and exclude their end.
+- Passing a time without a time zone raises `ValueError`.
+
+## Units
+
+| Quantity | Unit |
+| --- | --- |
+| Temperature | °C |
+| Relative humidity, chance of rain | % |
+| Wind speed | m/s |
+| Pressure | hPa |
+| Rainfall | mm |
+| Distance, depth | km |
+| Coordinates | WGS84 degrees |
+
+## Data sources
+
+The `source` or `sources` of each result record the dataset ID, the retrieval time and the publication times given by CWA.
+
+| Data | Datasets |
+| --- | --- |
+| Township forecasts | `F-D0047` three-day and weekly products for each county |
+| Station observations | `O-A0001-001` |
+| Felt earthquakes | `E-A0015-001`, `E-A0016-001` |
+| Warnings | `W-C0033-001`, `W-C0033-002`, `W-C0034-001` |
+| Typhoons | `W-C0034-005` |
+
+Data comes from the [CWA Open Data platform](https://opendata.cwa.gov.tw/).

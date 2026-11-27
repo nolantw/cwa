@@ -1,0 +1,28 @@
+---
+title: 地震
+description: 有感地震報告、各地震度及震央距離。
+---
+
+```python
+import cwa
+
+for quake in cwa.earthquakes.recent(limit=5):
+    print(quake.occurred_at, quake.magnitude, quake.depth_km, quake.epicenter_description)
+    print(quake.maximum_intensity, quake.intensity_at("臺北市"))
+    print(quake.distance_to("臺北市信義區"))
+
+latest = cwa.earthquakes.latest()
+```
+
+結果包含顯著有感及小區域有感地震，依發生時間由新到舊排列。
+
+| 欄位 | 說明 |
+| --- | --- |
+| `number` | 報告編號；小區域有感地震沒有編號，為 `None` |
+| `magnitude`、`magnitude_scale` | 規模及規模類型 |
+| `depth_km` | 震源深度（km） |
+| `epicenter` | 震央座標 |
+| `maximum_intensity` | 最大震度 |
+| `intensities` | 各地發布的震度 |
+
+`intensity_at()` 只回傳報告中該行政區的震度，未列出時回傳 `None`，不會以縣市震度代替鄉鎮。震度為 `IntensityLevel`，可直接比較大小，例如 `level >= IntensityLevel.FIVE_WEAK`。`distance_to()` 回傳到震央的水平距離（km）。

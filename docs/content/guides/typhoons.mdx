@@ -1,0 +1,17 @@
+---
+title: 颱風
+description: 生效中的颱風及熱帶性低氣壓動態。
+---
+
+```python
+import cwa
+
+for cyclone in cwa.typhoons.active():
+    print(cyclone.name, cyclone.classification, cyclone.position, cyclone.max_wind_speed)
+    for point in cyclone.forecast_track:
+        print(point.valid_at, point.position)
+```
+
+結果包含熱帶性低氣壓，`classification` 區分颱風及熱帶性低氣壓。`position` 為中心位置，`forecast_track` 為預測路徑。有颱風動態不代表臺灣發布颱風警報，警報請見[警特報](/guides/alerts)。
+
+颱風消散後，氣象署仍會保留最後一筆動態；最後分析時間超過 12 小時的颱風不列入結果。目前沒有颱風時回傳空的 tuple。

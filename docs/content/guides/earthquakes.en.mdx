@@ -1,0 +1,28 @@
+---
+title: Earthquakes
+description: Felt earthquake reports, local intensities and epicentral distance.
+---
+
+```python
+import cwa
+
+for quake in cwa.earthquakes.recent(limit=5):
+    print(quake.occurred_at, quake.magnitude, quake.depth_km, quake.epicenter_description)
+    print(quake.maximum_intensity, quake.intensity_at("臺北市"))
+    print(quake.distance_to("臺北市信義區"))
+
+latest = cwa.earthquakes.latest()
+```
+
+Results include significant and small-area felt earthquakes, newest first.
+
+| Field | Meaning |
+| --- | --- |
+| `number` | The report number; small-area reports have none and use `None` |
+| `magnitude`, `magnitude_scale` | Magnitude and its scale |
+| `depth_km` | Focal depth (km) |
+| `epicenter` | Epicenter coordinates |
+| `maximum_intensity` | The highest reported intensity |
+| `intensities` | Intensities published for each area |
+
+`intensity_at()` returns only the intensity published for that exact area, or `None`; a county value is never used for a township. Intensities are `IntensityLevel` values and can be compared, for example `level >= IntensityLevel.FIVE_WEAK`. `distance_to()` returns the horizontal distance to the epicenter (km).

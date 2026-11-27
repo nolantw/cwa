@@ -1,0 +1,51 @@
+---
+title: Quick start
+description: Install cwa, set your API key and run a first query.
+---
+
+## Installation
+
+```shell
+pip install cwa
+```
+
+Or with uv:
+
+```shell
+uv add cwa
+```
+
+Requires Python 3.13 or later.
+
+## API key
+
+Apply for an API key on the [CWA Open Data platform](https://opendata.cwa.gov.tw/user/authkey) and set it as an environment variable:
+
+```shell
+export CWA_API_KEY="api-key"
+```
+
+In PowerShell, use `$env:CWA_API_KEY = "api-key"`. The key can also be passed as `CWA(api_key=...)`.
+
+## First query
+
+```python
+import cwa
+
+w = cwa.weather.get("臺北市信義區")
+
+if w.current:
+    print(w.current.station.name, w.current.temperature)
+if w.tomorrow:
+    print(w.tomorrow.temperature.max, w.tomorrow.precipitation.max_probability)
+for alert in w.alerts:
+    print(alert.title)
+```
+
+`current` is the latest reading from a nearby station, `today` and `tomorrow` are the forecasts for those days, and `alerts` holds the active warnings. `current`, `today` and `tomorrow` are `None` when no data is available.
+
+## Next steps
+
+- [Locations](/en/guides/locations): place names, constants and coordinates
+- [Forecasts](/en/guides/forecast), [observations and stations](/en/guides/observations), [warnings](/en/guides/alerts), [earthquakes](/en/guides/earthquakes) and [typhoons](/en/guides/typhoons)
+- [Batch queries and export](/en/advanced/batch): query many locations at once and export tables

@@ -1,0 +1,44 @@
+---
+title: 批次查詢與匯出
+description: 一次查詢多個地點，並將預報匯出為表格。
+---
+
+## 多個地點
+
+傳入清單或縣市時，回傳以鄉鎮為鍵的唯讀對照表；`get_all()` 查詢全臺鄉鎮。同一縣市的鄉鎮共用一次請求：
+
+```python
+from cwa import CWA, County, Township
+
+with CWA() as client:
+    forecasts = client.forecast.get(
+        [Township.TAIPEI.XINYI, County.HUALIEN, "高雄市左營區"], days=3
+    )
+
+for town, forecast in forecasts.items():
+    print(town.full_name, forecast.today)
+```
+
+任一地點失敗時引發 `BatchError`。指定 `errors="collect"` 則保留成功的結果：
+
+```python
+with CWA() as client:
+    result = client.forecast.get([Township.TAIPEI.XINYI, "花蓮市"], errors="collect")
+
+for town, failure in result.failures.items():
+    print(town.full_name, failure.kind.__name__, failure.message)
+```
+
+## 匯出
+
+```python
+import polars as pl
+from cwa import County, forecast
+
+daily = forecast.get(County.TAIPEI, days=3).to_polars()
+rainy = daily.filter(pl.col("precipitation_max_probability") >= 50)
+```
+
+每個鄉鎮的每一天為一列，主要欄位為 `township_code`、`township`、`county`、`date`、`temperature_min`、`temperature_max`、`temperature_sampled_min`、`temperature_sampled_max`、`precipitation_max_probability`、`wind_max_speed`、`wind_max_speed_is_lower_bound`、`condition` 及 `as_of`，另含資料來源欄位。
+
+`to_pandas()` 需安裝 `cwa[pandas]`，`to_arrow()` 需安裝 `cwa[arrow]`，未安裝時引發 `MissingDependencyError`。

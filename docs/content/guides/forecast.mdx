@@ -1,0 +1,49 @@
+---
+title: 預報
+description: 一至七日鄉鎮天氣預報。
+---
+
+```python
+import cwa
+
+forecast = cwa.forecast.get("臺北市信義區", days=7)
+
+for day in forecast:
+    t = day.temperature
+    condition = day.condition.description if day.condition else None
+    print(day.date, t.min, t.max, day.precipitation.max_probability, condition)
+```
+
+`days` 為一至七，表示從今天起的臺灣日期數。`forecast.today`、`forecast.tomorrow` 及 `forecast.on(date)` 取得單日預報，無資料時為 `None`。
+
+## 每日欄位
+
+| 欄位 | 說明 |
+| --- | --- |
+| `temperature.min`、`temperature.max` | 氣象署發布的當日最低、最高溫（°C），預報未涵蓋整日時為 `None` |
+| `temperature.sampled_min`、`temperature.sampled_max` | 當日各時刻溫度的最小、最大值 |
+| `precipitation.max_probability` | 當日各時段最高的降雨機率（%），不等於整日降雨機率 |
+| `wind.max_speed` | 當日最大風速（m/s）；`wind.max_speed_is_lower_bound` 為 `True` 時，氣象署僅發布下限，實際風速至少為此值 |
+| `condition` | 整日的天氣現象，僅於預報涵蓋整日時提供 |
+| `periods` | 當日所有原始預報時段 |
+
+## 指定時間
+
+`at()` 取得某一時刻有效的預報值，`between()` 取得一段時間內的預報。時間須帶時區：
+
+```python
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+now = datetime.now(ZoneInfo("Asia/Taipei"))
+
+at = forecast.at(now + timedelta(hours=3))
+if at:
+    for period in at.periods:
+        print(period.element, period.sample.value)
+
+tonight = forecast.between(now, now + timedelta(hours=12))
+print(tonight.temperature.min(), tonight.temperature.max())
+```
+
+`forecast.temperature` 為各時刻的溫度預報，`min()`、`max()`、`mean()` 略過缺值。

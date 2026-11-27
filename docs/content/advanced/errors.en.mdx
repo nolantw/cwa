@@ -1,0 +1,34 @@
+---
+title: Errors
+description: Exceptions raised by the SDK and how to handle them.
+---
+
+Every exception inherits from `CWAError`:
+
+```python
+import cwa
+
+try:
+    w = cwa.weather.get("中正區")
+except cwa.AmbiguousLocationError as error:
+    print(error.candidates)
+except cwa.RateLimitError as error:
+    print(error.retry_after)
+except cwa.CWAError as error:
+    print(error)
+```
+
+| Exception | When |
+| --- | --- |
+| `ConfigurationError` | No API key, or invalid client settings |
+| `AuthenticationError` | The API key is invalid or revoked |
+| `RateLimitError` | The request rate limit was exceeded; `retry_after` is the suggested wait in seconds |
+| `TransportError`, `RequestTimeoutError` | A network error or timeout |
+| `UpstreamError` | CWA returned another error |
+| `DataValidationError` | The response was unexpected or the data is stale |
+| `NotFoundError` | No such dataset, station or township record |
+| `UnknownLocationError`, `AmbiguousLocationError` | A place name is unknown or matches several places |
+| `BatchError` | A batch item failed; see `failures` and `completed` |
+| `MissingDependencyError` | An export extra is not installed |
+
+Transient network and server errors are retried automatically, as many times as `CWA(retries=...)` allows. Rejected API keys are never retried.

@@ -1,0 +1,34 @@
+---
+title: 錯誤處理
+description: SDK 引發的例外及處理方式。
+---
+
+所有例外皆繼承自 `CWAError`：
+
+```python
+import cwa
+
+try:
+    w = cwa.weather.get("中正區")
+except cwa.AmbiguousLocationError as error:
+    print(error.candidates)
+except cwa.RateLimitError as error:
+    print(error.retry_after)
+except cwa.CWAError as error:
+    print(error)
+```
+
+| 例外 | 時機 |
+| --- | --- |
+| `ConfigurationError` | 未設定授權碼或用戶端設定有誤 |
+| `AuthenticationError` | 授權碼無效或已失效 |
+| `RateLimitError` | 超過請求頻率限制，`retry_after` 為建議等待秒數 |
+| `TransportError`、`RequestTimeoutError` | 網路錯誤或逾時 |
+| `UpstreamError` | 氣象署回傳其他錯誤 |
+| `DataValidationError` | 回應內容不符預期，或資料已過期 |
+| `NotFoundError` | 查無資料集、測站或鄉鎮資料 |
+| `UnknownLocationError`、`AmbiguousLocationError` | 地名無法辨識或對應多個地點 |
+| `BatchError` | 批次查詢中有地點失敗，見 `failures` 及 `completed` |
+| `MissingDependencyError` | 未安裝匯出所需的額外套件 |
+
+暫時性的網路錯誤及伺服器錯誤會自動重試，次數由 `CWA(retries=...)` 設定。授權碼錯誤不會重試。
