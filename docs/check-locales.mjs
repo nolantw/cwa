@@ -4,6 +4,8 @@ import { readFile, readdir } from "node:fs/promises";
 const content = new URL("./content/", import.meta.url);
 const paths = (await readdir(content, { recursive: true }))
   .filter((path) => path.endsWith(".mdx"))
+  // readdir returns backslash-separated paths on Windows.
+  .map((path) => path.replaceAll("\\", "/"))
   .sort();
 assert(paths.length > 0, "No documentation pages");
 const chinese = paths.filter((path) => !path.endsWith(".en.mdx"));
