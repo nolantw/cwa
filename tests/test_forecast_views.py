@@ -75,7 +75,7 @@ def test_daily_extremes_require_full_published_coverage(
     assert (gap.today.temperature.min, gap.today.temperature.max) == (None, None)
 
 
-def test_daily_condition_needs_a_whole_day_period(
+def test_daily_condition_uses_a_whole_day_or_the_daytime_period(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     whole = _forecast(
@@ -86,14 +86,44 @@ def test_daily_condition_needs_a_whole_day_period(
     )
     assert whole.today is not None
     assert whole.today.condition == WeatherCondition("晴")
-    part = _forecast(
+    daytime = _forecast(
         monkeypatch,
         _span(
             "天氣現象", "Weather", ("2026-11-28T06:00:00", "2026-11-28T18:00:00", "晴")
         ),
     )
-    assert part.today is not None
-    assert part.today.condition is None
+    assert daytime.today is not None
+    assert daytime.today.condition == WeatherCondition("晴")
+    night = _forecast(
+        monkeypatch,
+        _span(
+            "天氣現象", "Weather", ("2026-11-28T18:00:00", "2026-11-29T06:00:00", "晴")
+        ),
+    )
+    assert night.today is not None
+    assert night.today.condition is None
+
+
+def test_daily_extremes_span_published_twelve_hour_periods(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    week = _forecast(
+        monkeypatch,
+        _span(
+            "最低溫度",
+            "MinTemperature",
+            ("2026-11-27T18:00:00", "2026-11-28T06:00:00", "15"),
+            ("2026-11-28T06:00:00", "2026-11-28T18:00:00", "18"),
+            ("2026-11-28T18:00:00", "2026-11-29T06:00:00", "16"),
+        ),
+        _span(
+            "最高溫度",
+            "MaxTemperature",
+            ("2026-11-28T06:00:00", "2026-11-28T18:00:00", "24"),
+        ),
+    )
+    assert week.today is not None
+    assert (week.today.temperature.min, week.today.temperature.max) == (15, None)
 
 
 def test_numeric_series_ignores_missing_samples(
@@ -145,8 +175,7 @@ def test_time_views_stay_within_the_forecast(monkeypatch: pytest.MonkeyPatch) ->
     assert len(later) == 0
     with pytest.raises(ValueError, match="precede"):
         forecast.between(start, start)
-    with pytest.raises(ValueError, match="timezone-aware"):
-        forecast.at(datetime(2026, 11, 28, 1))
+    assert forecast.at(datetime(2026, 11, 28, 1)) == at
     sample = forecast.days[0].periods[0].sample
     assert not sample.overlaps(start + timedelta(hours=1), start + timedelta(hours=1))
     assert sample.contains(start)

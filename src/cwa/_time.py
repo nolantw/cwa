@@ -18,6 +18,5 @@ def now() -> datetime:
 
 
 def aware(value: datetime) -> datetime:
-    if value.utcoffset() is None:
-        raise ValueError("Expected a timezone-aware datetime.")
-    return value
+    """Treat a naive datetime as Taiwan time."""
+    return value.replace(tzinfo=TAIPEI) if value.utcoffset() is None else value

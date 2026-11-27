@@ -21,9 +21,9 @@ from tests.test_observations import observation_response
 
 def _respond(request: httpx2.Request) -> httpx2.Response:
     identifier = request.url.path.rsplit("/", 1)[1]
-    if identifier == "F-D0047-061":
+    if identifier in ("F-D0047-061", "F-D0047-063"):
         return httpx2.Response(200, json=forecast_payload(County.TAIPEI, identifier))
-    if identifier == "F-D0047-065":
+    if identifier in ("F-D0047-065", "F-D0047-067"):
         return httpx2.Response(200, json=forecast_payload(County.KAOHSIUNG, identifier))
     if identifier == "O-A0001-001":
         return observation_response(request)
@@ -54,7 +54,9 @@ def test_weather_shares_upstream_requests(monkeypatch: pytest.MonkeyPatch) -> No
     assert tuple(batch) == (xinyi, zuoying)
     assert calls == {
         "F-D0047-061": 1,
+        "F-D0047-063": 1,
         "F-D0047-065": 1,
+        "F-D0047-067": 1,
         "O-A0001-001": 1,
         "W-C0033-001": 1,
         "W-C0033-002": 1,

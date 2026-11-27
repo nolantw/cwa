@@ -42,8 +42,7 @@ class ForecastSample[T]:
 
     def overlaps(self, start: datetime, end: datetime) -> bool:
         """Whether this sample intersects the requested half-open window."""
-        aware(start)
-        aware(end)
+        start, end = aware(start), aware(end)
         if start >= end:
             return False
         if self.end is None:
@@ -52,7 +51,7 @@ class ForecastSample[T]:
 
     def contains(self, instant: datetime) -> bool:
         """Whether this sample is valid at the given instant."""
-        aware(instant)
+        instant = aware(instant)
         if self.end is None:
             return self.start == instant
         return self.start <= instant < self.end
@@ -86,7 +85,7 @@ class NumericSeries:
 
 @dataclass(frozen=True, slots=True)
 class TemperatureRange:
-    """Exact extrema in °C, with separate extrema of available point samples."""
+    """Published extrema in °C, with separate extrema of hourly samples."""
 
     min: float | None
     max: float | None
@@ -162,31 +161,45 @@ def _midnight(day: date) -> datetime:
     return datetime.combine(day, time.min, TAIPEI)
 
 
-def _exact_extremum(
+def _published_extremum(
     periods: tuple[ForecastPeriod, ...], element: str, start: datetime, end: datetime
 ) -> float | None:
-    samples: list[tuple[datetime, datetime, float]] = []
-    for period in periods:
-        sample = period.sample
-        if (
-            period.element == element
-            and isinstance(sample.value, (int, float))
-            and sample.end is not None
-            and start <= sample.start
-            and sample.end <= end
-        ):
-            if sample.start == start and sample.end == end:
-                return float(sample.value)
-            samples.append((sample.start, sample.end, float(sample.value)))
+    """Combine published period extremes that together cover the whole day.
+
+    CWA publishes lows and highs for 06:00-18:00 and 18:00-06:00, so the
+    periods covering a date also reach into the evening before and the next
+    morning.
+    """
+    samples = sorted(
+        (period.sample.start, period.sample.end, float(period.sample.value))
+        for period in periods
+        if period.element == element
+        and isinstance(period.sample.value, (int, float))
+        and period.sample.end is not None
+        and period.sample.overlaps(start, end)
+    )
     cursor = start
     for first, last, _ in samples:
-        if first != cursor:
+        if first > cursor:
             return None
-        cursor = last
-    if cursor != end:
+        cursor = max(cursor, last)
+    if not samples or cursor < end:
         return None
-    values = (value for _, _, value in samples)
+    values = [value for _, _, value in samples]
     return min(values) if element == "最低溫度" else max(values)
+
+
+def _daily_condition(
+    periods: tuple[ForecastPeriod, ...], start: datetime, end: datetime
+) -> WeatherCondition | None:
+    """Prefer a whole-day condition, then CWA's 06:00-18:00 daytime period."""
+    daytime = (start + timedelta(hours=6), start + timedelta(hours=18))
+    found: dict[tuple[datetime, datetime | None], WeatherCondition] = {
+        (period.sample.start, period.sample.end): period.sample.value
+        for period in periods
+        if isinstance(period.sample.value, WeatherCondition)
+    }
+    return found.get((start, end)) or found.get(daytime)
 
 
 def _day(
@@ -198,7 +211,6 @@ def _day(
     rain: list[int] = []
     wind: list[float] = []
     wind_bounded = False
-    condition = None
     for period in periods:
         sample = period.sample
         value = sample.value
@@ -212,22 +224,21 @@ def _day(
                 wind_bounded = True
             elif isinstance(value, (float, int)):
                 wind.append(float(value))
-        if isinstance(value, WeatherCondition) and (sample.start, sample.end) == (
-            start,
-            end,
-        ):
-            condition = value
     return DayForecast(
         day,
         TemperatureRange(
-            _exact_extremum(periods, "最低溫度", start, end) if full_window else None,
-            _exact_extremum(periods, "最高溫度", start, end) if full_window else None,
+            _published_extremum(periods, "最低溫度", start, end)
+            if full_window
+            else None,
+            _published_extremum(periods, "最高溫度", start, end)
+            if full_window
+            else None,
             min(sampled, default=None),
             max(sampled, default=None),
         ),
         PrecipitationForecast(max(rain, default=None)),
         WindForecast(max(wind, default=None), wind_bounded),
-        condition if full_window else None,
+        _daily_condition(periods, start, end) if full_window else None,
         periods,
         tuple(dict.fromkeys(period.sample.source for period in periods)),
     )
@@ -317,7 +328,7 @@ class Forecast(Sequence[DayForecast]):
         return next((item for item in self.days if item.date == day), None)
 
     def at(self, instant: datetime) -> ForecastAtTime | None:
-        """Return only values valid at the requested aware datetime."""
+        """Return only values valid at an instant; naive times are Taiwan time."""
         instant = aware(instant)
         if not self._start <= instant < self._end:
             return None
@@ -341,7 +352,7 @@ class Forecast(Sequence[DayForecast]):
         return ForecastAtTime(instant, tuple(selected.values())) if selected else None
 
     def between(self, start: datetime, end: datetime) -> Forecast:
-        """Return a half-open time window retaining original sample boundaries."""
+        """Return a half-open window; naive times are Taiwan time."""
         start, end = aware(start), aware(end)
         if start >= end:
             raise ValueError("The window start must precede its end.")

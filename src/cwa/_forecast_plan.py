@@ -87,9 +87,7 @@ class Plan:
         keys = _scope(location)
         counties = tuple(dict.fromkeys(key.county for key in keys))
         products = tuple(
-            product
-            for county in counties
-            for product in cls.county_products(county, days)
+            product for county in counties for product in COUNTY_FORECASTS[county]
         )
         start = datetime.combine(as_of.astimezone(TAIPEI).date(), time.min, TAIPEI)
         return cls(
@@ -103,11 +101,6 @@ class Plan:
             errors,
         )
 
-    @staticmethod
-    def county_products(county: County, days: int) -> tuple[Product, ...]:
-        short, long = COUNTY_FORECASTS[county]
-        return (short,) if days <= 3 else (short, long)
-
     def outcomes(
         self,
         datasets: Mapping[Product, Retrieved[TownshipForecastDataset]],
@@ -117,7 +110,9 @@ class Plan:
         successes: dict[Township, Forecast] = {}
         errors: dict[Township, CWAError] = {}
         for key in self.keys:
-            products = self.county_products(key.county, self.days)
+            # The one-week product is always needed: only it publishes daily
+            # lows, highs and 12-hour conditions.
+            products = COUNTY_FORECASTS[key.county]
             failed = next(
                 (failures[product] for product in products if product in failures), None
             )

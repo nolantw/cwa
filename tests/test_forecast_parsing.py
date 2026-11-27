@@ -56,7 +56,10 @@ def collect_forecasts(
     monkeypatch.setattr("cwa._time.now", lambda: _START)
 
     def respond(request: httpx2.Request) -> httpx2.Response:
-        return httpx2.Response(200, json=products[request.url.path.rsplit("/", 1)[1]])
+        identifier = request.url.path.rsplit("/", 1)[1]
+        # Tests that only exercise the short product get an empty long product.
+        empty = product_payload([location_record([])])
+        return httpx2.Response(200, json=products.get(identifier, empty))
 
     with (
         httpx2.Client(transport=httpx2.MockTransport(respond)) as http,
@@ -143,7 +146,7 @@ def test_unsupported_elements_are_ignored(monkeypatch: pytest.MonkeyPatch) -> No
     )
     forecast = result.successes[XINYI]
     assert len(forecast) == 0
-    (source,) = forecast.sources
+    source = forecast.sources[0]
     assert not source.partial
 
 
@@ -151,7 +154,7 @@ def test_feed_without_samples_is_partial(monkeypatch: pytest.MonkeyPatch) -> Non
     result = collect_forecasts(
         monkeypatch, {SHORT_PRODUCT: product_payload([location_record([])])}
     )
-    (source,) = result.successes[XINYI].sources
+    source = result.successes[XINYI].sources[0]
     assert source.partial
     assert not source.stale
 
@@ -178,7 +181,7 @@ def test_feed_with_only_past_samples_is_stale(monkeypatch: pytest.MonkeyPatch) -
         {SHORT_PRODUCT: product_payload([location_record([past, expired])])},
     )
     forecast = result.successes[XINYI]
-    (source,) = forecast.sources
+    source = forecast.sources[0]
     assert source.stale
     assert len(forecast) == 0
 

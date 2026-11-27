@@ -26,7 +26,7 @@ type Handler = Callable[[httpx2.Request], httpx2.Response]
 
 XINYI = Township.TAIPEI.XINYI
 ZUOYING = Township.KAOHSIUNG.ZUOYING
-_TAIPEI = datasets.COUNTY_FORECASTS[County.TAIPEI][0].id
+_TAIPEI, _TAIPEI_WEEK = (p.id for p in datasets.COUNTY_FORECASTS[County.TAIPEI])
 
 
 @contextmanager
@@ -96,7 +96,7 @@ def test_rejected_credentials_stop_the_whole_batch() -> None:
 def test_scalar_and_batch_failures() -> None:
     def respond(request: httpx2.Request) -> httpx2.Response:
         identifier = request.url.path.rsplit("/", 1)[1]
-        if identifier == _TAIPEI:
+        if identifier in (_TAIPEI, _TAIPEI_WEEK):
             return httpx2.Response(
                 200, json=forecast_payload(County.TAIPEI, identifier)
             )

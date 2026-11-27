@@ -26,6 +26,7 @@ from cwa import (
 )
 
 _START = datetime(2026, 11, 28, tzinfo=ZoneInfo("Asia/Taipei"))
+_LONG = {pair[1].id for pair in datasets.COUNTY_FORECASTS.values()}
 
 
 def forecast_payload(
@@ -44,7 +45,10 @@ def forecast_payload(
                         {
                             "LocationName": town.name,
                             "Geocode": town.code,
-                            "WeatherElement": [
+                            # The one-week product carries no hourly samples.
+                            "WeatherElement": []
+                            if identifier in _LONG
+                            else [
                                 {
                                     "ElementName": "溫度",
                                     "Time": [
@@ -85,7 +89,9 @@ def test_mixed_batch_and_calendar_views(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr("cwa._time.now", lambda: _START)
     calls: list[str] = []
     counties = {
-        pair[0].id: county for county, pair in datasets.COUNTY_FORECASTS.items()
+        product.id: county
+        for county, pair in datasets.COUNTY_FORECASTS.items()
+        for product in pair
     }
 
     def respond(request: httpx2.Request) -> httpx2.Response:
@@ -105,7 +111,9 @@ def test_mixed_batch_and_calendar_views(monkeypatch: pytest.MonkeyPatch) -> None
             ForecastCollection,
         )
         assert tuple(result) == (town, *County.KAOHSIUNG.townships)
-        assert Counter(calls) == {"F-D0047-061": 1, "F-D0047-065": 1}
+        assert Counter(calls) == dict.fromkeys(
+            ("F-D0047-061", "F-D0047-063", "F-D0047-065", "F-D0047-067"), 1
+        )
         current = assert_type(client.forecast.get("台北市信義區", days=3), Forecast)
         assert current == result[town]
         assert current.tomorrow is None
@@ -128,17 +136,18 @@ def test_mixed_batch_and_calendar_views(monkeypatch: pytest.MonkeyPatch) -> None
         assert len(window.periods) == 1
         assert window.periods[0].sample.start == _START
         assert window.temperature.mean() is None
-        with pytest.raises(ValueError, match="timezone-aware"):
-            current.at(_START.replace(tzinfo=None))
+        assert current.at(_START.replace(tzinfo=None)) == current.at(_START)
         assert not client.forecast.get([], days=1)
-        assert len(calls) == 3
+        assert len(calls) == 6
 
 
 def test_all_groups_once_per_county(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("cwa._time.now", lambda: _START)
     calls: list[str] = []
     counties = {
-        pair[0].id: county for county, pair in datasets.COUNTY_FORECASTS.items()
+        product.id: county
+        for county, pair in datasets.COUNTY_FORECASTS.items()
+        for product in pair
     }
 
     def respond(request: httpx2.Request) -> httpx2.Response:
@@ -163,9 +172,10 @@ def test_async_shared_failures(monkeypatch: pytest.MonkeyPatch) -> None:
 
     async def run() -> None:
         def respond(request: httpx2.Request) -> httpx2.Response:
-            if request.url.path.endswith("-061"):
+            identifier = request.url.path.rsplit("/", 1)[1]
+            if identifier in ("F-D0047-061", "F-D0047-063"):
                 return httpx2.Response(
-                    200, json=forecast_payload(County.TAIPEI, "F-D0047-061")
+                    200, json=forecast_payload(County.TAIPEI, identifier)
                 )
             return httpx2.Response(404)
 
