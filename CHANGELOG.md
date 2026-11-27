@@ -6,6 +6,8 @@
 
 ## [未發布]
 
+## [0.2.0] - 2026-11-27
+
 ### 變更
 
 - **不相容**：Polars 改為選用套件，`to_polars()` 需安裝 `cwa[polars]`。三種匯出改以 Narwhals 建立，`cwa[polars]`、`cwa[pandas]` 及 `cwa[arrow]` 可分別安裝，Narwhals 隨這些套件安裝。`to_arrow()` 及 `to_pandas()` 的字串及清單欄位改用 Arrow `string` 及 `list` 型別，原為 `large_string` 及 `large_list`，欄位值不變。
@@ -33,6 +35,7 @@
 - 以資料集編號讀取 JSON 或原始回應，以及預報資料集的型別化描述物件。
 - 用戶端內的記憶體快取，以 gzip 壓縮傳輸回應。
 
-[未發布]: https://github.com/nolantw/cwa/compare/v0.1.1...main
+[未發布]: https://github.com/nolantw/cwa/compare/v0.2.0...main
+[0.2.0]: https://github.com/nolantw/cwa/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/nolantw/cwa/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/nolantw/cwa/releases/tag/v0.1.0

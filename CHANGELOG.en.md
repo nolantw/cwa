@@ -6,6 +6,8 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-27
+
 ### Changed
 
 - **Breaking:** Polars is now optional; `to_polars()` needs `cwa[polars]`. All three exports are built with Narwhals, which comes with `cwa[polars]`, `cwa[pandas]` and `cwa[arrow]`; each installs independently. String and list columns from `to_arrow()` and `to_pandas()` now use the Arrow `string` and `list` types instead of `large_string` and `large_list`; values are unchanged.
@@ -33,6 +35,7 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 - Dataset access by ID as JSON or raw bytes, and typed forecast dataset descriptors.
 - An in-memory cache per client, with gzip-compressed transfers.
 
-[Unreleased]: https://github.com/nolantw/cwa/compare/v0.1.1...main
+[Unreleased]: https://github.com/nolantw/cwa/compare/v0.2.0...main
+[0.2.0]: https://github.com/nolantw/cwa/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/nolantw/cwa/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/nolantw/cwa/releases/tag/v0.1.0
