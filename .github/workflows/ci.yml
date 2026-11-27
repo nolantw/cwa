@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.9'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.4'
+      - run: uv sync --locked --extra all --python 3.13
+      - run: bun install --frozen-lockfile
+        env:
+          HUSKY: '0'
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked ruff check .
+      - run: uv run --locked pyright
+      - run: uv run --locked mypy src/cwa
+      - run: uv run --locked pyrefly check
+      - run: uv run --locked ty check
+      - run: uv run --locked python scripts/check_consumer_types.py
+      - name: Check introduced commit messages
+        if: github.ref_type != 'tag'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ "$BASE" == 0000000000000000000000000000000000000000 ]] || ! git merge-base --is-ancestor "$BASE" "$HEAD" 2>/dev/null; then
+            git rev-list "$HEAD" | while read -r commit; do
+              git show -s --format=%B "$commit" | bun run commitlint
+            done
+          else
+            bun run commitlint --from "$BASE" --to "$HEAD"
+          fi
+      - run: uv build --python 3.13
+      - name: Smoke-test both distributions
+        run: |
+          for artifact in "$PWD"/dist/*; do
+            (
+              cd "$RUNNER_TEMP"
+              uv run --no-project --python 3.13 --with "$artifact" -- python -c "from importlib.resources import files; assert files('cwa').joinpath('py.typed').is_file()"
+            )
+          done
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.9'
+      - name: Run offline tests on every supported Python version
+        env:
+          CWA_TEST_EXTRAS: arrow,pandas
+        run: |
+          for python in 3.13 3.14 3.15; do
+            uv sync --locked --all-extras --python "$python"
+            uv run --locked python -c "import sys; assert sys.version.startswith('$python.')"
+            uv run --locked pytest --cov --cov-report=term --cov-report=json:coverage.json
+            uv run --locked python scripts/check_coverage.py coverage.json --label "offline $python" --lines 95 --branches 90
+          done
+      - name: Test without extras and with arrow only
+        if: runner.os == 'Linux'
+        run: |
+          for python in 3.13 3.14 3.15; do
+            for CWA_TEST_EXTRAS in "" arrow; do
+              export CWA_TEST_EXTRAS
+              uv sync --locked --no-default-groups --group test --python "$python" ${CWA_TEST_EXTRAS:+--extra "$CWA_TEST_EXTRAS"}
+              uv run --no-sync pytest
+            done
+          done
+
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.9'
+      - name: Test the wheel with the oldest and newest dependency versions
+        run: |
+          for python in 3.13 3.14 3.15; do
+            for resolution in lowest-direct highest; do
+              env="$RUNNER_TEMP/$python-$resolution"
+              uv pip compile pyproject.toml --extra arrow --extra pandas \
+                --python "$python" --resolution "$resolution" --only-binary :all: \
+                --output-file "$env.txt"
+              uv venv --python "$python" "$env"
+              uv build --python "$python" --out-dir "$env-dist"
+              uv pip install --python "$env/bin/python" \
+                -r "$env.txt" "$env-dist"/*.whl pytest pytest-socket hypothesis
+              (
+                cd "$RUNNER_TEMP"
+                "$env/bin/python" -c "import sys, cwa; from pathlib import Path; assert Path(cwa.__file__).is_relative_to(sys.prefix)"
+                "$env/bin/python" -m pytest "$GITHUB_WORKSPACE/tests"
+              )
+            done
+          done
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-docs
