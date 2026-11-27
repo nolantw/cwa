@@ -3,20 +3,21 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
-from importlib import import_module
+from functools import cache
 from statistics import fmean
-from typing import TYPE_CHECKING, overload
-
-import polars as pl
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 from ._batch import ResultMapping
+from ._optional import require
 from ._source import Source
 from ._time import TAIPEI, aware
-from .exceptions import DataValidationError, MissingDependencyError
+from .exceptions import DataValidationError
 from .locations import Township
 
 if TYPE_CHECKING:
+    import narwhals as nw
     import pandas as pd
+    import polars as pl
     import pyarrow as pa
 
 _DAY = timedelta(days=1)
@@ -356,15 +357,15 @@ class Forecast(Sequence[DayForecast]):
 
     def to_polars(self) -> pl.DataFrame:
         """Export one row per available township calendar date."""
-        return _frame((self,))
+        return _polars((self,))
 
     def to_pandas(self) -> pd.DataFrame:
         """Export the daily schema using nullable Arrow-backed Pandas columns."""
-        return _pandas(self.to_polars())
+        return _pandas((self,))
 
     def to_arrow(self) -> pa.Table:
         """Export the daily schema as a PyArrow table."""
-        return _arrow(self.to_polars())
+        return _arrow((self,))
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -373,66 +374,73 @@ class ForecastCollection(ResultMapping[Township, Forecast]):
 
     def to_polars(self) -> pl.DataFrame:
         """Export one row per township and available calendar date."""
-        return _frame(self.values())
+        return _polars(self.values())
 
     def to_pandas(self) -> pd.DataFrame:
         """Export the daily schema using nullable Arrow-backed Pandas columns."""
-        return _pandas(self.to_polars())
+        return _pandas(self.values())
 
     def to_arrow(self) -> pa.Table:
         """Export the daily schema as a PyArrow table."""
-        return _arrow(self.to_polars())
+        return _arrow(self.values())
 
 
-def _require_export_modules(extra: str, *modules: str) -> None:
-    for module in modules:
-        try:
-            import_module(module)
-        except ModuleNotFoundError as error:
-            if error.name != module:
-                raise
-            raise MissingDependencyError(
-                f"Install cwa[{extra}] for this export."
-            ) from None
+def _polars(forecasts: Iterable[Forecast]) -> pl.DataFrame:
+    require("polars", "polars")
+    frame: pl.DataFrame = _frame(forecasts, "polars").to_native()
+    return frame
 
 
-def _pandas(frame: pl.DataFrame) -> pd.DataFrame:
-    _require_export_modules("pandas", "pandas", "pyarrow")
-    return frame.to_pandas(use_pyarrow_extension_array=True)
+def _pandas(forecasts: Iterable[Forecast]) -> pd.DataFrame:
+    require("pandas", "pandas", "pyarrow")
+    import pandas as pd
+
+    table: pa.Table = _frame(forecasts, "pyarrow").to_native()
+    return table.to_pandas(types_mapper=pd.ArrowDtype)  # pyright: ignore[reportUnknownMemberType]
 
 
-def _arrow(frame: pl.DataFrame) -> pa.Table:
-    _require_export_modules("arrow", "pyarrow")
-    return frame.to_arrow()
+def _arrow(forecasts: Iterable[Forecast]) -> pa.Table:
+    require("arrow", "pyarrow")
+    table: pa.Table = _frame(forecasts, "pyarrow").to_native()
+    return table
 
 
-_SCHEMA = pl.Schema(
-    {
-        "township_code": pl.String(),
-        "township": pl.String(),
-        "county": pl.String(),
-        "date": pl.Date(),
-        "temperature_min": pl.Float64(),
-        "temperature_max": pl.Float64(),
-        "temperature_sampled_min": pl.Float64(),
-        "temperature_sampled_max": pl.Float64(),
-        "precipitation_max_probability": pl.Int64(),
-        "wind_max_speed": pl.Float64(),
-        "wind_max_speed_is_lower_bound": pl.Boolean(),
-        "condition": pl.String(),
-        "as_of": pl.Datetime("us", "Asia/Taipei"),
-        "source_ids": pl.List(pl.String),
-        "source_retrieved_at": pl.List(pl.Datetime("us", "Asia/Taipei")),
-        "source_issued_at": pl.List(pl.Datetime("us", "Asia/Taipei")),
-        "source_updated_at": pl.List(pl.Datetime("us", "Asia/Taipei")),
-        "source_stale": pl.Boolean(),
-        "source_partial": pl.Boolean(),
-        "sample_count": pl.Int64(),
-    }
-)
+@cache
+def _schema() -> nw.Schema:
+    import narwhals as nw
+
+    instant = nw.Datetime("us", "Asia/Taipei")
+    return nw.Schema(
+        {
+            "township_code": nw.String(),
+            "township": nw.String(),
+            "county": nw.String(),
+            "date": nw.Date(),
+            "temperature_min": nw.Float64(),
+            "temperature_max": nw.Float64(),
+            "temperature_sampled_min": nw.Float64(),
+            "temperature_sampled_max": nw.Float64(),
+            "precipitation_max_probability": nw.Int64(),
+            "wind_max_speed": nw.Float64(),
+            "wind_max_speed_is_lower_bound": nw.Boolean(),
+            "condition": nw.String(),
+            "as_of": instant,
+            "source_ids": nw.List(nw.String()),
+            "source_retrieved_at": nw.List(instant),
+            "source_issued_at": nw.List(instant),
+            "source_updated_at": nw.List(instant),
+            "source_stale": nw.Boolean(),
+            "source_partial": nw.Boolean(),
+            "sample_count": nw.Int64(),
+        }
+    )
 
 
-def _frame(forecasts: Iterable[Forecast]) -> pl.DataFrame:
+def _frame(
+    forecasts: Iterable[Forecast], backend: Literal["polars", "pyarrow"]
+) -> nw.DataFrame[Any]:
+    import narwhals as nw
+
     rows = [
         (
             forecast.location.code,
@@ -459,4 +467,6 @@ def _frame(forecasts: Iterable[Forecast]) -> pl.DataFrame:
         for forecast in forecasts
         for day in forecast
     ]
-    return pl.DataFrame(rows, schema=_SCHEMA, orient="row")
+    schema = _schema()
+    columns = {name: [row[i] for row in rows] for i, name in enumerate(schema)}
+    return nw.from_dict(columns, schema=schema, backend=backend)

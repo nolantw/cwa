@@ -17,6 +17,17 @@ uv add cwa
 
 需要 Python 3.13 以上版本。
 
+### 選用功能
+
+| 額外套件 | 功能 |
+| --- | --- |
+| `cwa[polars]` | `to_polars()` 匯出 |
+| `cwa[pandas]` | `to_pandas()` 匯出 |
+| `cwa[arrow]` | `to_arrow()` 匯出 |
+| `cwa[all]` | 以上全部 |
+
+例如 `pip install "cwa[polars]"`。未安裝時呼叫對應功能會引發 `MissingDependencyError`。
+
 ## 授權碼
 
 至[中央氣象署開放資料平臺](https://opendata.cwa.gov.tw/user/authkey)申請授權碼，並設定為環境變數：

@@ -17,6 +17,17 @@ uv add cwa
 
 Requires Python 3.13 or later.
 
+### Optional features
+
+| Extra | Feature |
+| --- | --- |
+| `cwa[polars]` | `to_polars()` export |
+| `cwa[pandas]` | `to_pandas()` export |
+| `cwa[arrow]` | `to_arrow()` export |
+| `cwa[all]` | All of the above |
+
+For example, `pip install "cwa[polars]"`. Without the extra, the feature raises `MissingDependencyError`.
+
 ## API key
 
 Apply for an API key on the [CWA Open Data platform](https://opendata.cwa.gov.tw/user/authkey) and set it as an environment variable:

@@ -22,7 +22,7 @@ pip install cwa
 uv add cwa
 ```
 
-需要 Python 3.13 以上版本。Pandas 及 Arrow 匯出請安裝 `cwa[pandas]`、`cwa[arrow]` 或 `cwa[all]`。
+需要 Python 3.13 以上版本。Polars、Pandas 及 Arrow 匯出請安裝 `cwa[polars]`、`cwa[pandas]`、`cwa[arrow]` 或 `cwa[all]`。
 
 ## 使用
 

@@ -22,7 +22,7 @@ Or with uv:
 uv add cwa
 ```
 
-Requires Python 3.13 or later. For Pandas and Arrow export, install `cwa[pandas]`, `cwa[arrow]` or `cwa[all]`.
+Requires Python 3.13 or later. For Polars, Pandas and Arrow export, install `cwa[polars]`, `cwa[pandas]`, `cwa[arrow]` or `cwa[all]`.
 
 ## Usage
 

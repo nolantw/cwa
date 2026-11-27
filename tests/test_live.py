@@ -2,7 +2,6 @@ import os
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
-import polars as pl
 import pytest
 
 from cwa import (
@@ -49,6 +48,7 @@ def test_township_forecasts(client: CWA) -> None:
             product.id for product in datasets.COUNTY_FORECASTS[township.county]
         }
         assert {source.dataset_id for source in forecast.sources} <= products
+    pl = pytest.importorskip("polars")
     frame = forecasts.to_polars()
     assert frame["township_code"].unique(maintain_order=True).to_list() == [
         township.code for township in TOWNSHIPS

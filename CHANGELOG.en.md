@@ -6,6 +6,10 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Polars is now optional; `to_polars()` needs `cwa[polars]`. All three exports are built with Narwhals, and `cwa[polars]`, `cwa[pandas]` and `cwa[arrow]` install independently. String and list columns from `to_arrow()` and `to_pandas()` now use the Arrow `string` and `list` types instead of `large_string` and `large_list`; values are unchanged.
+
 ## [0.1.1] - 2026-11-27
 
 ### Changed

@@ -257,7 +257,7 @@ dependencies = [
     { name = "hishel", extra = ["httpx2"] },
     { name = "httpx2" },
     { name = "lxml" },
-    { name = "polars" },
+    { name = "narwhals" },
     { name = "pydantic" },
     { name = "pydantic-xml" },
     { name = "pyproj" },
@@ -269,6 +269,7 @@ dependencies = [
 [package.optional-dependencies]
 all = [
     { name = "pandas" },
+    { name = "polars" },
     { name = "pyarrow" },
 ]
 arrow = [
@@ -277,6 +278,9 @@ arrow = [
 pandas = [
     { name = "pandas" },
     { name = "pyarrow" },
+]
+polars = [
+    { name = "polars" },
 ]
 
 [package.dev-dependencies]
@@ -327,12 +331,13 @@ typing = [
 requires-dist = [
     { name = "anyio", specifier = ">=4.16.0" },
     { name = "anysqlite", specifier = ">=0.0.5" },
-    { name = "cwa", extras = ["arrow", "pandas"], marker = "extra == 'all'", editable = "." },
+    { name = "cwa", extras = ["arrow", "pandas", "polars"], marker = "extra == 'all'", editable = "." },
     { name = "hishel", extras = ["httpx2"], specifier = ">=2.0.0" },
     { name = "httpx2", specifier = ">=2.16.2" },
     { name = "lxml", specifier = ">=6.1.3" },
+    { name = "narwhals", specifier = ">=2.29.0" },
     { name = "pandas", marker = "extra == 'pandas'", specifier = ">=3.1.1" },
-    { name = "polars", specifier = ">=2.2.0" },
+    { name = "polars", marker = "extra == 'polars'", specifier = ">=2.2.0" },
     { name = "pyarrow", marker = "extra == 'arrow'", specifier = ">=26.0.1" },
     { name = "pyarrow", marker = "extra == 'pandas'", specifier = ">=26.0.1" },
     { name = "pydantic", specifier = ">=2.14.4" },
@@ -342,7 +347,7 @@ requires-dist = [
     { name = "tenacity", specifier = ">=9.2.1" },
     { name = "tzdata", specifier = ">=2026.6" },
 ]
-provides-extras = ["pandas", "arrow", "all"]
+provides-extras = ["polars", "pandas", "arrow", "all"]
 
 [package.metadata.requires-dev]
 catalog = [{ name = "pyshp", specifier = ">=3.1.9" }]
@@ -873,6 +878,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d0/6f/43edf3be2748d0e40974a5ee046a8bb4c9961a4bdd3e7d5c6dcbf32d1af6/mypy_extensions-1.2.0.tar.gz", hash = "sha256:c6e275a07f1c2fc096b62940452d0eaa3f3af7de45d704787866240a7c6d5a51", size = 6566, upload-time = "2026-11-03T16:26:33.692Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b5/99/7b1adac7e97ce7bbda34792dc6e9b2f5cc5cffd1875883f78a818b2a2687/mypy_extensions-1.2.0-py3-none-any.whl", hash = "sha256:993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768", size = 5114, upload-time = "2026-11-03T16:26:32.731Z" },
+]
+
+[[package]]
+name = "narwhals"
+version = "2.29.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/20/e2cce41bfa17909205b39c8a4aa3ec730d87f1c4e77453efd3f5aaf50b81/narwhals-2.29.0.tar.gz", hash = "sha256:eb19c877d9a705300bcc9414499a07b32a52db703369414e57e474ca5fc63c42", size = 773295, upload-time = "2026-11-17T15:30:43.03Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9e/2b/20b4b463c3795dc390db8fa6ec2b5c3e0aea90a760f813305da4c33dd814/narwhals-2.29.0-py3-none-any.whl", hash = "sha256:1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc", size = 501718, upload-time = "2026-11-17T15:30:41.263Z" },
 ]
 
 [[package]]

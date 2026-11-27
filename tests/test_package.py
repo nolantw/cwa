@@ -17,9 +17,15 @@ def test_typed_distribution() -> None:
 )
 def test_installed_extras_match_the_tested_configuration() -> None:
     expected = set(filter(None, os.environ["CWA_TEST_EXTRAS"].split(",")))
-    modules = {"arrow": {"pyarrow"}, "pandas": {"pandas", "pyarrow"}}
+    modules = {
+        "arrow": {"pyarrow"},
+        "pandas": {"pandas", "pyarrow"},
+        "polars": {"polars"},
+    }
     required: set[str] = set()
     for extra in expected:
         required |= modules[extra]
-    installed = {name for name in ("pandas", "pyarrow") if find_spec(name)}
+    installed = {
+        name for name in set[str]().union(*modules.values()) if find_spec(name)
+    }
     assert installed == required

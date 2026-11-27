@@ -81,7 +81,7 @@ jobs:
           version: '0.13.9'
       - name: Run offline tests on every supported Python version
         env:
-          CWA_TEST_EXTRAS: arrow,pandas
+          CWA_TEST_EXTRAS: arrow,pandas,polars
         run: |
           for python in 3.13 3.14 3.15; do
             uv sync --locked --all-extras --python "$python"
@@ -89,11 +89,11 @@ jobs:
             uv run --locked pytest --cov --cov-report=term --cov-report=json:coverage.json
             uv run --locked python scripts/check_coverage.py coverage.json --label "offline $python" --lines 95 --branches 90
           done
-      - name: Test without extras and with arrow only
+      - name: Test without extras and with each extra alone
         if: runner.os == 'Linux'
         run: |
           for python in 3.13 3.14 3.15; do
-            for CWA_TEST_EXTRAS in "" arrow; do
+            for CWA_TEST_EXTRAS in "" arrow pandas polars; do
               export CWA_TEST_EXTRAS
               uv sync --locked --no-default-groups --group test --python "$python" ${CWA_TEST_EXTRAS:+--extra "$CWA_TEST_EXTRAS"}
               uv run --no-sync pytest
@@ -115,7 +115,7 @@ jobs:
           for python in 3.13 3.14 3.15; do
             for resolution in lowest-direct highest; do
               env="$RUNNER_TEMP/$python-$resolution"
-              uv pip compile pyproject.toml --extra arrow --extra pandas \
+              uv pip compile pyproject.toml --extra arrow --extra pandas --extra polars \
                 --python "$python" --resolution "$resolution" --only-binary :all: \
                 --output-file "$env.txt"
               uv venv --python "$python" "$env"

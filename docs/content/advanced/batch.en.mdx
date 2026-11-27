@@ -41,4 +41,4 @@ rainy = daily.filter(pl.col("precipitation_max_probability") >= 50)
 
 Each row is one township and day. The main columns are `township_code`, `township`, `county`, `date`, `temperature_min`, `temperature_max`, `temperature_sampled_min`, `temperature_sampled_max`, `precipitation_max_probability`, `wind_max_speed`, `wind_max_speed_is_lower_bound`, `condition` and `as_of`, followed by source columns.
 
-`to_pandas()` needs `cwa[pandas]` and `to_arrow()` needs `cwa[arrow]`; without them they raise `MissingDependencyError`.
+`to_polars()` needs `cwa[polars]`, `to_pandas()` needs `cwa[pandas]` and `to_arrow()` needs `cwa[arrow]`. Each extra installs on its own; without it the export raises `MissingDependencyError`. All formats share the same columns and types.

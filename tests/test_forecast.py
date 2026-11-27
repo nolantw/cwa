@@ -7,7 +7,6 @@ from zoneinfo import ZoneInfo
 
 import anyio
 import httpx2
-import polars as pl
 import pytest
 
 from cwa import (
@@ -131,14 +130,7 @@ def test_mixed_batch_and_calendar_views(monkeypatch: pytest.MonkeyPatch) -> None
         assert window.temperature.mean() is None
         with pytest.raises(ValueError, match="timezone-aware"):
             current.at(_START.replace(tzinfo=None))
-        empty = client.forecast.get([], days=1)
-        assert not empty
-        assert empty.to_polars().schema == result.to_polars().schema
-        frame = result.to_polars()
-        assert frame.height == len(result)
-        assert frame.schema["date"] == pl.Date
-        assert frame.schema["as_of"] == pl.Datetime("us", "Asia/Taipei")
-        assert frame["source_ids"].to_list()[0] == ["F-D0047-061"]
+        assert not client.forecast.get([], days=1)
         assert len(calls) == 3
 
 
@@ -220,12 +212,33 @@ def _single_and_empty(
         )
 
 
+def test_polars_export(monkeypatch: pytest.MonkeyPatch) -> None:
+    pl = pytest.importorskip("polars")
+    single, empty = _single_and_empty(monkeypatch)
+    frame = single.to_polars()
+    assert empty.to_polars().schema == frame.schema
+    assert frame.height == len(single)
+    assert frame.schema["date"] == pl.Date
+    assert frame.schema["as_of"] == pl.Datetime("us", "Asia/Taipei")
+    assert frame["source_ids"].to_list()[0] == ["F-D0047-061"]
+    assert frame["as_of"][0] == _START
+
+
 def test_arrow_export(monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.importorskip("pyarrow")
     single, empty = _single_and_empty(monkeypatch)
-    assert single.to_arrow().equals(single.to_polars().to_arrow())
-    assert single.to_arrow().schema.equals(empty.to_arrow().schema)
+    table = single.to_arrow()
+    assert table.schema.equals(empty.to_arrow().schema)
+    assert table.num_rows == len(single)
+    assert table.column("as_of").to_pylist() == [_START]
     assert empty.to_arrow().num_rows == 0
+
+
+def test_backends_export_the_same_rows(monkeypatch: pytest.MonkeyPatch) -> None:
+    pl = pytest.importorskip("polars")
+    pytest.importorskip("pyarrow")
+    single, _ = _single_and_empty(monkeypatch)
+    assert pl.from_arrow(single.to_arrow()).equals(single.to_polars())
 
 
 def test_pandas_export(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -240,8 +253,11 @@ def test_missing_export_extras(monkeypatch: pytest.MonkeyPatch) -> None:
     with CWA("example") as client:
         empty = client.forecast.get([], days=1)
 
+    monkeypatch.setitem(sys.modules, "polars", None)
     monkeypatch.setitem(sys.modules, "pyarrow", None)
     monkeypatch.setitem(sys.modules, "pandas", None)
+    with pytest.raises(MissingDependencyError, match=r"cwa\[polars\]"):
+        empty.to_polars()
     with pytest.raises(MissingDependencyError, match=r"cwa\[arrow\]"):
         empty.to_arrow()
     with pytest.raises(MissingDependencyError, match=r"cwa\[pandas\]"):
@@ -286,5 +302,6 @@ def test_wind_lower_bounds_are_not_exact(monkeypatch: pytest.MonkeyPatch) -> Non
         period.sample.value
         for period in forecasts[Township.TAIPEI.XINYI].days[0].periods
     )
+    pytest.importorskip("polars")
     frame = forecasts.to_polars()
     assert frame["wind_max_speed_is_lower_bound"].to_list() == [True, False]

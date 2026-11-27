@@ -41,4 +41,4 @@ rainy = daily.filter(pl.col("precipitation_max_probability") >= 50)
 
 每個鄉鎮的每一天為一列，主要欄位為 `township_code`、`township`、`county`、`date`、`temperature_min`、`temperature_max`、`temperature_sampled_min`、`temperature_sampled_max`、`precipitation_max_probability`、`wind_max_speed`、`wind_max_speed_is_lower_bound`、`condition` 及 `as_of`，另含資料來源欄位。
 
-`to_pandas()` 需安裝 `cwa[pandas]`，`to_arrow()` 需安裝 `cwa[arrow]`，未安裝時引發 `MissingDependencyError`。
+`to_polars()` 需安裝 `cwa[polars]`，`to_pandas()` 需安裝 `cwa[pandas]`，`to_arrow()` 需安裝 `cwa[arrow]`，三者可分別安裝，未安裝時引發 `MissingDependencyError`。各匯出格式的欄位及型別相同。
