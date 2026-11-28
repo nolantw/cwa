@@ -128,7 +128,7 @@
     "cwa.AlertSet.for_scope": "保留確定涵蓋或可能涵蓋指定範圍的警特報。",
     "cwa.AlertType": "氣象署發布的警特報類別。",
     "cwa.Match": "表示確定涵蓋、確定不涵蓋或無法確認。",
-    "cwa.typhoons.active": "查詢活躍的熱帶氣旋，包含熱帶性低氣壓。",
+    "cwa.typhoons.active": "查詢活躍的熱帶氣旋，包含熱帶性低氣壓。\n\n**回傳值**\n\n活躍的熱帶氣旋及可用的預測路徑。若公告中無活躍的熱帶氣旋，回傳空 tuple。\n\n**例外**\n\n- `ConfigurationError` 未設定氣象署授權碼。\n- `AuthenticationError` 氣象署拒絕授權碼。\n- `TransportError` 無法連線至氣象署或請求逾時。\n- `UpstreamError` 氣象署無法處理請求。\n- `DataValidationError` 無法驗證熱帶氣旋公告。\n\n**範例**\n\n```python\nfrom cwa import typhoons\n\nfor cyclone in typhoons.active():\n    print(cyclone.name, cyclone.analyzed_at)\n```",
     "cwa.CycloneClassification": "氣象署編號所對應的熱帶氣旋類別。",
     "cwa.CycloneTrackPoint": "在指定時間有效的預測位置，附可用的強度資訊。",
     "cwa.TropicalCyclone": "氣象署分析資料中的熱帶氣旋及預測路徑。",
