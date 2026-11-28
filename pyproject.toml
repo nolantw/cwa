@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "cwa"
 version = "0.3.0"
-description = "Unofficial Python SDK for Taiwan's Central Weather Administration Open Data API, providing weather forecasts, station observations, weather alerts, earthquakes, typhoons, and geospatial queries."
+description = "Python SDK for Taiwan's Central Weather Administration Open Data API."
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
@@ -71,6 +71,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
     "Topic :: Software Development :: Libraries",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
 dependencies = [
     "anyio>=4.16.0",
