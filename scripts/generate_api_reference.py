@@ -249,6 +249,17 @@ def main() -> None:
     if set(pages) != set(titles):
         raise ValueError("Reference page titles must match the public API groups.")
     files: dict[str, str] = {}
+    for suffix, prefix, index_title, index in (
+        ("", "", "API 參考", 0),
+        (".en", "/en", "API reference", 1),
+    ):
+        links = [
+            f"- [{labels[index]}]({prefix}/reference/{name})"
+            for name, labels in titles.items()
+        ]
+        files[f"index{suffix}.mdx"] = "\n".join(
+            ("---", f"title: {index_title}", "---", "", *links, "")
+        )
     for name, symbols in pages.items():
         zh, en = titles[name]
         files[f"{name}.mdx"] = render_page(package, name, zh, symbols, chinese)
