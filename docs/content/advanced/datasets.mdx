@@ -32,7 +32,7 @@ xml = datasets.raw("W-C0034-001", params={"format": "XML"})
 
 ## 已驗證的預報資料集
 
-鄉鎮預報資料集另有描述物件。`get()` 傳入描述物件時，會依資料結構驗證，並回傳有型別的物件，而不是 JSON：
+傳入鄉鎮預報的資料集描述物件時，`get()` 回傳 `TownshipForecastDataset`：
 
 ```python
 from cwa import County, datasets
