@@ -1,92 +1,51 @@
 ---
 title: 快速上手
-description: 安裝 cwa、設定授權碼並查詢第一筆天氣。
+description: 安裝 cwa 並查詢臺北市信義區的天氣預報。
 ---
 
-cwa 讓你用地名查詢中央氣象署的開放資料。本頁帶你完成安裝、設定授權碼，並查詢一個鄉鎮的天氣。
+中央氣象署開放資料 API 的 Python SDK。
 
 ## 安裝
 
-需要 Python 3.13 以上版本。
+須使用 Python 3.13 或更新版本。
 
 ```shell
 pip install cwa
 ```
 
-使用 uv 則執行 `uv add cwa`。
-
 ### 選用功能
 
-基本安裝已涵蓋查詢功能。下列功能需要額外套件，以 `pip install "cwa[polars]"` 的形式安裝：
+安裝所有選用功能：`pip install "cwa[all]"`。
 
-| 額外套件 | 提供的功能 | 未安裝時 |
-| --- | --- | --- |
-| `cwa[polars]` | `to_polars()` 匯出 | 呼叫時引發 `MissingDependencyError` |
-| `cwa[pandas]` | `to_pandas()` 匯出 | 呼叫時引發 `MissingDependencyError` |
-| `cwa[arrow]` | `to_arrow()` 匯出 | 呼叫時引發 `MissingDependencyError` |
-| `cwa[geo]` | 依座標比對警特報範圍 | 依座標查詢警特報時引發 `MissingDependencyError`；依縣市或鄉鎮查詢不受影響 |
-| `cwa[fast]` | 以 PyProj 計算距離，大量計算時快數十倍 | 改用 GeographicLib，結果相同 |
-| `cwa[all]` | 以上全部 | |
+## 設定授權碼
 
-## 授權碼
-
-至[中央氣象署開放資料平臺](https://opendata.cwa.gov.tw/user/authkey)申請授權碼。SDK 會從環境變數 `CWA_API_KEY` 讀取授權碼，依作業系統設定：
+至中央氣象署開放資料平臺[申請授權碼](https://opendata.cwa.gov.tw/user/authkey)。
 
 ```shell
-# macOS、Linux
 export CWA_API_KEY="授權碼"
 ```
 
-```powershell
-# Windows PowerShell
-$env:CWA_API_KEY = "授權碼"
-```
+Windows PowerShell 請使用 `$env:CWA_API_KEY = "授權碼"`。
 
-若授權碼來自設定檔或密鑰管理服務，不方便設成環境變數，可在建立用戶端時傳入。`cwa.weather.get()` 等模組函式只讀取環境變數，此時須改用用戶端：
-
-```python
-from cwa import CWA
-
-with CWA(api_key="授權碼") as client:
-    w = client.weather.get("臺北市信義區")
-```
-
-用戶端的其他用途見[用戶端與快取](/advanced/clients)。
-
-## 第一個查詢
-
-`cwa.weather.get()` 一次取得一個鄉鎮的預報、目前天氣及警特報：
+## 查詢天氣
 
 ```python
 import cwa
 
-w = cwa.weather.get("臺北市信義區")
-
-if w.current:
-    print(w.current.station.name, w.current.temperature)
-if w.tomorrow:
-    print(w.tomorrow.temperature.max, w.tomorrow.precipitation.max_probability)
-for alert in w.alerts:
-    print(alert.title)
+weather = cwa.weather.get("臺北市信義區")
+print(weather.location.full_name)
 ```
 
-| 欄位 | 內容 | 可能為 `None` 的情況 |
-| --- | --- | --- |
-| `current` | 鄰近測站的最新觀測值 | 10 公里內沒有兩小時內的觀測值 |
-| `today`、`tomorrow` | 今天及明天的預報 | 預報未涵蓋該日 |
-| `alerts` | 影響此鄉鎮的警特報，可直接以 `for` 逐一取出 | 不會是 `None`，沒有警特報時為空 |
+```text
+臺北市信義區
+```
 
-使用可能為 `None` 的欄位前，請先以 `if` 確認，如上例所示。每個欄位的完整說明見[綜合天氣](/guides/weather)。
+同一筆查詢結果可取得次日預報。預報值依氣象署發布內容而異。
 
-## 下一步
-
-| 想做的事 | 閱讀 |
-| --- | --- |
-| 用簡稱、常數或經緯度指定地點 | [指定地點](/guides/locations) |
-| 取得一週預報，或查詢特定時刻的預報 | [預報](/guides/forecast) |
-| 查詢鄰近測站的觀測值 | [觀測值及測站](/guides/observations) |
-| 篩選警特報、判斷是否影響某地 | [警特報](/guides/alerts) |
-| 查詢地震及颱風 | [地震](/guides/earthquakes)、[颱風](/guides/typhoons)、[海嘯](/guides/tsunamis) |
-| 查詢海象、天文、健康氣象及氣候 | [海象](/guides/marine)、[天文](/guides/astronomy)、[健康氣象](/guides/health)、[氣候](/guides/climate) |
-| 一次查詢多個地點並匯出表格 | [批次查詢與匯出](/advanced/batch) |
-| 了解時間、單位及缺值的規則 | [資料說明](/reading) |
+```python
+tomorrow = weather.tomorrow
+if tomorrow is not None:
+    print(tomorrow.temperature.min, tomorrow.temperature.max)
+    if tomorrow.condition is not None:
+        print(tomorrow.condition.description)
+```
