@@ -6,6 +6,10 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-28
+
+- No code changes.
+
 ## [0.3.0] - 2026-11-27
 
 ### Added
@@ -55,7 +59,8 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 - Dataset access by ID as JSON or raw bytes, and typed forecast dataset descriptors.
 - An in-memory cache per client, with gzip-compressed transfers.
 
-[Unreleased]: https://github.com/nolantw/cwa/compare/v0.3.0...main
+[Unreleased]: https://github.com/nolantw/cwa/compare/v0.3.1...main
+[0.3.1]: https://github.com/nolantw/cwa/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/nolantw/cwa/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nolantw/cwa/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/nolantw/cwa/compare/v0.1.0...v0.1.1

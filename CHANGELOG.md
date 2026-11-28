@@ -6,6 +6,10 @@
 
 ## [未發布]
 
+## [0.3.1] - 2026-11-28
+
+- 無程式碼變更。
+
 ## [0.3.0] - 2026-11-27
 
 ### 新增
@@ -55,7 +59,8 @@
 - 以資料集編號讀取 JSON 或原始回應，以及預報資料集的型別化描述物件。
 - 用戶端內的記憶體快取，以 gzip 壓縮傳輸回應。
 
-[未發布]: https://github.com/nolantw/cwa/compare/v0.3.0...main
+[未發布]: https://github.com/nolantw/cwa/compare/v0.3.1...main
+[0.3.1]: https://github.com/nolantw/cwa/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/nolantw/cwa/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nolantw/cwa/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/nolantw/cwa/compare/v0.1.0...v0.1.1
