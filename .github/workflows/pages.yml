@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     if: >-
-      github.repository == 'nolantw/cwa' && github.repository_owner_id == '300344883' &&
+      github.repository == 'nolantw/cwa' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'workflow_run' &&
         github.event.workflow_run.event == 'push' &&

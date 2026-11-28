@@ -32,7 +32,7 @@ xml = datasets.raw("W-C0034-001", params={"format": "XML"})
 
 ## Validated forecast datasets
 
-Pass a township forecast descriptor to `get()` for a `TownshipForecastDataset`:
+The township forecast datasets also have descriptor objects. Passing a descriptor to `get()` validates the response against its structure and returns typed objects instead of JSON:
 
 ```python
 from cwa import County, datasets

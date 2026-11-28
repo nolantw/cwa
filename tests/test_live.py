@@ -25,7 +25,7 @@ TOWNSHIPS = (Township.TAIPEI.XINYI, Township.KAOHSIUNG.ZUOYING, HUALIEN_CITY)
 def client() -> Iterator[CWA]:
     key = os.environ.get("CWA_API_KEY", "").strip()
     if not key:
-        pytest.skip("CWA_API_KEY is required for live tests.")
+        pytest.fail("Set CWA_API_KEY to run live tests.")
     with CWA(key, timeout=30, retries=1) as client:
         yield client
 

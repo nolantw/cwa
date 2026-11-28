@@ -10,7 +10,7 @@
 
 <p align="center"><a href="https://github.com/nolantw/cwa/blob/main/README.md">繁體中文</a> | <strong>English</strong></p>
 
-Query township forecasts, nearby station observations, weather warnings, earthquakes, and tropical cyclones through synchronous or asynchronous APIs.
+Give it a place name and get the township forecast, the latest reading from a nearby station and the active weather warnings. cwa calls the CWA API, validates the responses and returns typed Python objects, so you never parse the JSON or XML yourself.
 
 ## Installation
 
@@ -20,7 +20,7 @@ Requires Python 3.13 or later.
 pip install cwa
 ```
 
-Install all optional features with `pip install "cwa[all]"`.
+With uv, run `uv add cwa`. Table export, coordinate matching and other optional features need extra packages; see [Optional features](https://nolantw.github.io/cwa/en/#optional-features).
 
 ## API key
 
@@ -43,12 +43,9 @@ import cwa
 
 w = cwa.weather.get("臺北市信義區")
 
-if w.current is not None:
+if w.current:  # None when no nearby station qualifies
     print(w.current.station.name, w.current.temperature)  # 信義 22.5
-if w.tomorrow is not None:
-    print(w.tomorrow.temperature.min, w.tomorrow.temperature.max)
-    if w.tomorrow.condition is not None:
-        print(w.tomorrow.condition.description)
+if w.tomorrow:
     print(w.tomorrow.precipitation.max_probability)  # 20
 for alert in w.alerts:
     print(alert.title)
@@ -70,11 +67,10 @@ for alert in w.alerts:
 | [Health weather](https://nolantw.github.io/cwa/en/guides/health) | Heat injury, cold injury and temperature difference indices |
 | [Climate](https://nolantw.github.io/cwa/en/guides/climate) | Daily climate, rainfall records, normals, station history, ozone |
 | [Batch queries and export](https://nolantw.github.io/cwa/en/advanced/batch) | Many locations in one call, exported to Polars, Pandas or Arrow |
+| [Clients and caching](https://nolantw.github.io/cwa/en/advanced/clients) | Connection reuse, async queries and in-memory caching |
 | [Raw datasets](https://nolantw.github.io/cwa/en/advanced/datasets) | Any dataset by ID, including ones the SDK does not wrap yet |
 
-## Documentation
-
-[Documentation](https://nolantw.github.io/cwa/en/)
+See the [documentation](https://nolantw.github.io/cwa/en/) for details.
 
 ## Contributing
 
