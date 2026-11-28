@@ -15,7 +15,27 @@ def get(station: str) -> Station: ...  # type: ignore[overload-overlap]  # pyrig
 @overload
 def get(station: Sequence[str]) -> Mapping[str, Station]: ...
 def get(station: str | Sequence[str]) -> Station | Mapping[str, Station]:
-    """Look up one or more stations by ID."""
+    """Look up one or more stations by ID.
+
+    Args:
+        station: One station ID or a sequence of station IDs.
+
+    Returns:
+        The station or a mapping keyed by station ID.
+
+    Raises:
+        NotFoundError: The requested station ID is unknown.
+        BatchError: At least one station in the sequence could not be retrieved.
+
+    Examples:
+        ```python
+        import cwa
+
+        stations = cwa.stations.list()
+        if stations:
+            station = cwa.stations.get(stations[0].id)
+        ```
+    """
     from ._client import CWA
 
     with CWA() as client:
@@ -25,7 +45,21 @@ def get(station: str | Sequence[str]) -> Station | Mapping[str, Station]:
 
 
 def list(*, county: County | None = None) -> tuple[Station, ...]:
-    """List stations, optionally within one county."""
+    """List stations, optionally within one county.
+
+    Args:
+        county: Restrict the result to this county or municipality.
+
+    Returns:
+        Stations in the requested area, or all stations if county is omitted.
+
+    Examples:
+        ```python
+        import cwa
+
+        stations = cwa.stations.list(county=cwa.County.TAIPEI)
+        ```
+    """
     from ._client import CWA
 
     with CWA() as client:
@@ -35,7 +69,27 @@ def list(*, county: County | None = None) -> tuple[Station, ...]:
 def nearest(
     location: PointInput, *, limit: int = 1, max_distance_km: float | None = None
 ) -> tuple[NearbyStation, ...]:
-    """Find stations closest to a township or coordinate."""
+    """Find stations closest to a township or coordinate.
+
+    Args:
+        location: A township name, Township, or Coordinates.
+        limit: Maximum number of stations to return.
+        max_distance_km: Maximum distance in kilometres, or None for no limit.
+
+    Returns:
+        Nearby stations with distances, or an empty tuple if none qualify.
+
+    Raises:
+        ValueError: The limit must be positive and the distance nonnegative.
+        UnknownLocationError: The township name could not be resolved.
+
+    Examples:
+        ```python
+        import cwa
+
+        stations = cwa.stations.nearest("臺北市信義區", limit=3)
+        ```
+    """
     from ._client import CWA
 
     with CWA() as client:
