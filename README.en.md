@@ -41,13 +41,13 @@ $env:CWA_API_KEY = "api-key"
 ```python
 import cwa
 
-w = cwa.weather.get("臺北市信義區")
+weather = cwa.weather.get("臺北市信義區")
 
-if w.current:  # None when no nearby station qualifies
-    print(w.current.station.name, w.current.temperature)  # 信義 22.5
-if w.tomorrow:
-    print(w.tomorrow.precipitation.max_probability)  # 20
-for alert in w.alerts:
+if weather.current:  # None when no nearby station qualifies
+    print(weather.current.station.name, weather.current.temperature)  # 信義 22.5
+if weather.tomorrow:
+    print(weather.tomorrow.precipitation.max_probability)  # 20
+for alert in weather.alerts:
     print(alert.title)
 ```
 

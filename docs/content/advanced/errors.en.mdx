@@ -9,7 +9,7 @@ Every SDK exception inherits from `CWAError`. Catch `CWAError` to keep your prog
 import cwa
 
 try:
-    w = cwa.weather.get("中正區")
+    weather = cwa.weather.get("中正區")
 except cwa.AmbiguousLocationError as error:
     print("Pick one:", error.candidates)
 except cwa.RateLimitError as error:

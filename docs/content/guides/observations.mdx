@@ -14,8 +14,8 @@ reading = cwa.observations.nearest("臺北市信義區")
 
 if reading:
     print(reading.station.name, reading.distance_km, reading.observed_at)
-    obs = reading.observation
-    print(obs.temperature, obs.humidity, obs.wind.speed)
+    observation = reading.observation
+    print(observation.temperature, observation.humidity, observation.wind.speed)
 ```
 
 `nearest()` 只採用符合以下條件的測站，找不到時回傳 `None`：
