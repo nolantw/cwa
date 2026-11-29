@@ -4,8 +4,8 @@ build-backend = "uv_build"
 
 [project]
 name = "cwa"
-version = "0.3.1"
-description = "Unofficial Python SDK for Taiwan's Central Weather Administration Open Data API, providing weather forecasts, station observations, weather alerts, earthquakes, typhoons, and geospatial queries."
+version = "0.3.2"
+description = "中央氣象署開放資料 API 的非官方 Python SDK，可查詢天氣預報、測站觀測、氣象警特報、地震及颱風資訊，並支援地理空間查詢。"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
