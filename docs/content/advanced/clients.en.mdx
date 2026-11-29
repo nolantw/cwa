@@ -19,7 +19,7 @@ Module functions such as `cwa.weather.get()` are the easiest start, but each cal
 from cwa import CWA
 
 with CWA() as client:
-    w = client.weather.get("臺北市信義區")
+    weather = client.weather.get("臺北市信義區")
     quake = client.earthquakes.latest()
 ```
 
@@ -44,8 +44,8 @@ from cwa import AsyncCWA
 
 async def main() -> None:
     async with AsyncCWA() as client:
-        w = await client.weather.get("臺北市信義區")
-        print(w.current)
+        weather = await client.weather.get("臺北市信義區")
+        print(weather.current)
 
 asyncio.run(main())
 ```
@@ -76,7 +76,7 @@ from cwa import CWA
 
 with httpx2.Client(proxy="http://proxy.example:8080", timeout=60) as http:
     with CWA(http_client=http) as client:
-        w = client.weather.get("臺北市信義區")
+        weather = client.weather.get("臺北市信義區")
 ```
 
 You manage that HTTP client:

@@ -9,7 +9,7 @@ SDK 的所有例外都繼承自 `CWAError`。只想避免程式中斷時，捕�
 import cwa
 
 try:
-    w = cwa.weather.get("中正區")
+    weather = cwa.weather.get("中正區")
 except cwa.AmbiguousLocationError as error:
     print("請選擇：", error.candidates)
 except cwa.RateLimitError as error:

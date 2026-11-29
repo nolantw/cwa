@@ -76,9 +76,9 @@ from datetime import datetime, timedelta
 
 now = datetime.now()
 
-at = forecast.at(now + timedelta(hours=3))
-if at:
-    for period in at.periods:
+forecast_at_time = forecast.at(now + timedelta(hours=3))
+if forecast_at_time:
+    for period in forecast_at_time.periods:
         print(period.element, period.sample.value)
 
 tonight = forecast.between(now, now + timedelta(hours=12))

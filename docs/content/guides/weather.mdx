@@ -8,13 +8,13 @@ description: 一次取得鄉鎮的預報、目前天氣及警特報。
 ```python
 import cwa
 
-w = cwa.weather.get("臺北市信義區", days=3)
+weather = cwa.weather.get("臺北市信義區", days=3)
 
-if w.current:
-    print("現在", w.current.temperature)
-if w.today:
-    print("今天降雨機率", w.today.precipitation.max_probability)
-for alert in w.alerts:
+if weather.current:
+    print("現在", weather.current.temperature)
+if weather.today:
+    print("今天降雨機率", weather.today.precipitation.max_probability)
+for alert in weather.alerts:
     print(alert.title)
 ```
 
@@ -45,9 +45,9 @@ for alert in w.alerts:
 濕度、氣壓、風、雨量及天氣現象在 `current.observation` 中：
 
 ```python
-if w.current:
-    obs = w.current.observation
-    print(obs.humidity, obs.pressure, obs.wind.speed, obs.precipitation.millimetres)
+if weather.current:
+    observation = weather.current.observation
+    print(observation.humidity, observation.pressure, observation.wind.speed, observation.precipitation.millimetres)
 ```
 
 各欄位的單位及缺值意義見[觀測值及測站](/guides/observations#觀測欄位)。需要調整距離或時間條件時，改用 `cwa.observations.nearest()`。
