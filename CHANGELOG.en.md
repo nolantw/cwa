@@ -6,6 +6,10 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-11-29
+
+- Update the PyPI package summary to Traditional Chinese.
+
 ## [0.3.1] - 2026-11-28
 
 - No code changes.
@@ -59,7 +63,8 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 - Dataset access by ID as JSON or raw bytes, and typed forecast dataset descriptors.
 - An in-memory cache per client, with gzip-compressed transfers.
 
-[Unreleased]: https://github.com/nolantw/cwa/compare/v0.3.1...main
+[Unreleased]: https://github.com/nolantw/cwa/compare/v0.3.2...main
+[0.3.2]: https://github.com/nolantw/cwa/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/nolantw/cwa/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/nolantw/cwa/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/nolantw/cwa/compare/v0.1.1...v0.2.0
