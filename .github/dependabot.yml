@@ -7,9 +7,12 @@ updates:
     commit-message:
       prefix: ci
     groups:
-      action-updates:
+      action-patches:
         patterns: ['*']
-        update-types: [minor, patch]
+        update-types: [patch]
+      action-minor:
+        patterns: ['*']
+        update-types: [minor]
 
   - package-ecosystem: uv
     directory: /
@@ -18,9 +21,13 @@ updates:
     commit-message:
       prefix: build
     groups:
-      python-updates:
+      python-patches:
         patterns: ['*']
-        update-types: [minor, patch]
+        exclude-patterns: ['anysqlite']
+        update-types: [patch]
+      python-minor:
+        patterns: ['*']
+        update-types: [minor]
 
   - package-ecosystem: bun
     directory: /
@@ -32,6 +39,9 @@ updates:
       - dependency-name: typescript
         versions: ['7.x']
     groups:
-      bun-updates:
+      bun-patches:
         patterns: ['*']
-        update-types: [minor, patch]
+        update-types: [patch]
+      bun-minor:
+        patterns: ['*']
+        update-types: [minor]
