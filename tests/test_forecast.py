@@ -248,7 +248,9 @@ def test_backends_export_the_same_rows(monkeypatch: pytest.MonkeyPatch) -> None:
     pl = pytest.importorskip("polars")
     pytest.importorskip("pyarrow")
     single, _ = _single_and_empty(monkeypatch)
-    assert pl.from_arrow(single.to_arrow()).equals(single.to_polars())
+    frame = pl.from_arrow(single.to_arrow())
+    assert isinstance(frame, pl.DataFrame)
+    assert frame.equals(single.to_polars())
 
 
 def test_pandas_export(monkeypatch: pytest.MonkeyPatch) -> None:
