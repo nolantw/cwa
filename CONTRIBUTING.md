@@ -55,6 +55,8 @@ uv build
 
 ### 測試
 
+一般 CI 會在 Linux 上測試所有支援的 Python 版本，並在 Windows 上測試 Python 3.13。發布版本時，Linux、macOS 及 Windows 都會驗證所有支援的 Python 版本。
+
 `pytest` 預設只執行離線測試，測試期間無法連線至外部網路。CI 要求離線測試的行覆蓋率至少 95%、分支覆蓋率至少 90%：
 
 ```shell

@@ -55,6 +55,8 @@ To format code, run `uv run ruff format .` and review the changes before committ
 
 ### Tests
 
+Regular CI tests every supported Python version on Linux and Python 3.13 on Windows. Releases test every supported Python version on Linux, macOS, and Windows.
+
 `pytest` runs only the offline tests by default, and they cannot reach external networks. CI requires at least 95% line coverage and 90% branch coverage from the offline tests:
 
 ```shell
