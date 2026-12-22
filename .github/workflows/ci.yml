@@ -81,20 +81,28 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.9'
-      - name: Run offline tests on every supported Python version
+      - name: Run offline tests
         env:
           CWA_TEST_EXTRAS: arrow,fast,geo,pandas,polars
         run: |
-          for python in 3.13 3.14 3.15; do
-            uv sync --locked --all-extras --python "$python"
-            uv run --locked python -c "import sys; assert sys.version.startswith('$python.')"
-            uv run --locked pytest --cov --cov-report=term --cov-report=json:coverage.json
-            uv run --locked python scripts/check_coverage.py coverage.json --label "offline $python" --lines 95 --branches 90
+          versions=(3.13)
+          if [[ "$RUNNER_OS" == Linux || "$GITHUB_REF_TYPE" == tag ]]; then
+            versions+=(3.14 3.15)
+          fi
+          for python in "${versions[@]}"; do
+            uv sync --locked --no-default-groups --group test --all-extras --python "$python"
+            uv run --no-sync python -c "import sys; assert sys.version.startswith('$python.')"
+            uv run --no-sync pytest --cov --cov-report=term --cov-report=json:coverage.json
+            uv run --no-sync python scripts/check_coverage.py coverage.json --label "offline $python" --lines 95 --branches 90
           done
       - name: Test without extras and with each extra alone
         if: runner.os == 'Linux'
         run: |
-          for python in 3.13 3.14 3.15; do
+          versions=(3.13)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            versions+=(3.14 3.15)
+          fi
+          for python in "${versions[@]}"; do
             for CWA_TEST_EXTRAS in "" arrow fast geo pandas polars; do
               export CWA_TEST_EXTRAS
               uv sync --locked --no-default-groups --group test --python "$python" ${CWA_TEST_EXTRAS:+--extra "$CWA_TEST_EXTRAS"}
