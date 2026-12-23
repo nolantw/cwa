@@ -17,7 +17,7 @@
     "@fumapress/astro": "0.2.0",
     "@fumapress/language": "^1.1.5",
     "astro": "^7.5.2",
-    "fumadocs-core": "^16.20.5",
+    "fumadocs-core": "^17.0.3",
     "fumadocs-ui": "npm:@fumadocs/base-ui@^16.19.4",
     "fumapress": "2.1.0",
     "react": "^19.3.1",
